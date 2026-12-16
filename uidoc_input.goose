@@ -20,6 +20,11 @@ fn focus_clear() {
     }
 }
 
+fn focus_select(id: const u8[:]) {
+    focus_set(id);
+    select_all = true;
+}
+
 fn focus_set(id: const u8[:]) {
     focus_id.clear();
     focus_id.append(id);
@@ -99,7 +104,7 @@ fn drive_text_field(id: const u8[:], buf: u8[>..]&, dt: f32) -> bool {
                 select_all = true;
                 caret_on = true;
                 caret_t = 0.0;
-            } else if e.keycode == 8 {
+            } else if e.keycode == 8 && !e.repeat {
                 if select_all {
                     buf.clear();
                     select_all = false;
@@ -119,22 +124,6 @@ fn drive_text_field(id: const u8[:], buf: u8[>..]&, dt: f32) -> bool {
             caret_on = true;
             caret_t = 0.0;
         }
-    }
-    if gfx::key_pressed("Backspace") {
-        if select_all {
-            buf.clear();
-            select_all = false;
-        } else {
-            utf8_pop_char(buf);
-        }
-        changed = true;
-        caret_on = true;
-    }
-    if gfx::key_pressed("Return") {
-        focus_clear();
-    }
-    if gfx::key_pressed("Escape") {
-        focus_clear();
     }
     changed
 }

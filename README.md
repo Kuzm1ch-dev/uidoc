@@ -116,15 +116,10 @@ Latest release: see [CHANGELOG.md](CHANGELOG.md) (`v0.2.1`).
 import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
 ```
 
-**Git submodule** (path import of a local checkout):
-
-```bash
-git submodule add https://github.com/Kuzm1ch-dev/uidoc.git uidoc
-git submodule update --init --recursive
-```
+**Sibling checkout** (local editor / engine):
 
 ```goose
-import uidoc from "./uidoc";
+import uidoc from "../uidoc"; // directory that contains uidoc.goose
 ```
 
 Point `load_*_file` paths at your game’s UI folder (cwd-relative).

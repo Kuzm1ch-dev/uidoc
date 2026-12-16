@@ -38,4 +38,4 @@
 
 ### Changed
 - Button hover/active styling moved from hardcoded draw brighten to stylesheets
-- Goose-engine vendors this repo as a git submodule
+- Goose-engine imports this repo as a sibling checkout or GitHub package

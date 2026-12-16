@@ -292,6 +292,24 @@ fn test_select_options_stretch() {
     print("  ok option w=", ow, " popup w=", pw);
 }
 
+fn test_directional_shadows() {
+    print("test_directional_shadows");
+    assert_msg(uidoc::load_stylesheet_file("test/shadows.uiss"), "shadows uiss");
+    assert_msg(uidoc::load_markup_file("test/shadows.uidoc"), "shadows uidoc");
+    uidoc::begin_frame_input(200.0, 100.0, 0.0, 0.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let b = uidoc::doc.nodes[uidoc::find_by_id("sh.bottom")].style;
+    let t = uidoc::doc.nodes[uidoc::find_by_id("sh.top")].style;
+    let l = uidoc::doc.nodes[uidoc::find_by_id("sh.left")].style;
+    let r = uidoc::doc.nodes[uidoc::find_by_id("sh.right")].style;
+    assert_msg(approx(b.shadow_x, 0.0, 0.01) && approx(b.shadow_y, 8.0, 0.01), "bottom shadow");
+    assert_msg(approx(t.shadow_x, 0.0, 0.01) && approx(t.shadow_y, -8.0, 0.01), "top shadow");
+    assert_msg(approx(l.shadow_x, -8.0, 0.01) && approx(l.shadow_y, 0.0, 0.01), "left shadow");
+    assert_msg(approx(r.shadow_x, 8.0, 0.01) && approx(r.shadow_y, 0.0, 0.01), "right shadow");
+    print("  ok directional shadows");
+}
+
 fn test_theme_switch_no_overflow() {
     print("test_theme_switch_no_overflow");
     let vw = 1100.0;
@@ -334,6 +352,7 @@ fn main() {
     test_light_theme_check_not_dark();
     test_dark_theme_check_not_white();
     test_box_shadow_and_transition_parsed();
+    test_directional_shadows();
     test_table_columns_aligned();
     test_select_options_stretch();
     test_gallery_fits_and_no_option_leak();

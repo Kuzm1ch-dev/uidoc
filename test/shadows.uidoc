@@ -1,0 +1,6 @@
+<root>
+  <div id="sh.bottom" class="bottom"/>
+  <div id="sh.top" class="top"/>
+  <div id="sh.left" class="left"/>
+  <div id="sh.right" class="right"/>
+</root>

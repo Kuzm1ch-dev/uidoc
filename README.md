@@ -1,6 +1,8 @@
 # uidoc
 
-Declarative UI for [Goose](https://goose.lang) — markup (`.uidoc`) + stylesheets (`.uiss`), inspired by [s&box Razor Panels](https://sbox.game/dev/doc/ui/razor-panels/).
+[![CI](https://github.com/Kuzm1ch-dev/uidoc/actions/workflows/ci.yml/badge.svg)](https://github.com/Kuzm1ch-dev/uidoc/actions/workflows/ci.yml)
+
+Declarative UI for [Goose](https://github.com/aardappel/goose) — markup (`.uidoc`) + stylesheets (`.uiss`), inspired by [s&box Razor Panels](https://sbox.game/dev/doc/ui/razor-panels/).
 
 UI is **not** a browser. Files look like HTML/CSS for convenience; the tree is laid out and drawn by uidoc on top of the engine’s Nuklear `ui` backend.
 
@@ -77,7 +79,18 @@ Gallery covers buttons, inputs, checks/radios, select, tables, flex, **images**,
 
 ## Use from another project
 
-Sibling checkout (recommended while developing):
+### Git submodule (recommended)
+
+```bash
+git submodule add https://github.com/Kuzm1ch-dev/uidoc.git uidoc
+git submodule update --init --recursive
+```
+
+```goose
+import uidoc from "./uidoc/uidoc";
+```
+
+### Sibling checkout
 
 ```
 Projects/
@@ -91,6 +104,15 @@ import uidoc from "../uidoc/uidoc";
 ```
 
 Point `load_*_file` paths at your game’s UI folder (cwd-relative).
+
+## CI
+
+GitHub Actions installs Goose `v2026.6` and runs:
+
+```bash
+goose check uidoc/uidoc.goose
+goose uidoc_test.goose
+```
 
 ## Docs
 

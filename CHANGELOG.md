@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.4 — 2026-12-16
+
+### Fixed
+- Restore Nuklear window padding/spacing after `draw_all` (`saved_pad` / `saved_spacing` dropped in a merge)
+
 ## v0.2.1 — 2026-12-16
 
 ### Added

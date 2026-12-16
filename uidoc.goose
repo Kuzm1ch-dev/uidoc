@@ -1,6 +1,6 @@
 // Package entry for uidoc — HTML/CSS-inspired UI for Goose.
 //
-//   import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
+//   import uidoc from "Kuzm1ch-dev/uidoc@v0.2.4";
 //   import uidoc from "..";   // local path to this repo
 //
 // Frame:

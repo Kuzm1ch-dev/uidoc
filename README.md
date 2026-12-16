@@ -9,8 +9,8 @@ UI is **not** a browser. Files look like HTML/CSS for convenience; the tree is l
 ## Quick start
 
 ```goose
-import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
-// or: import uidoc from "github.com/Kuzm1ch-dev/uidoc@v0.2.1";
+import uidoc from "Kuzm1ch-dev/uidoc@v0.2.4";
+// or: import uidoc from "github.com/Kuzm1ch-dev/uidoc@v0.2.4";
 
 fn draw_hud(ctx: ui::Context, w: f32, h: f32) {
     uidoc::load_stylesheet_file("ui/hud.uiss");
@@ -113,7 +113,7 @@ Latest release: see [CHANGELOG.md](CHANGELOG.md) (`v0.2.1`).
 **GitHub (usual):**
 
 ```goose
-import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
+import uidoc from "Kuzm1ch-dev/uidoc@v0.2.4";
 ```
 
 **Sibling checkout** (local editor / engine):

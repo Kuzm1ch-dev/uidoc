@@ -321,6 +321,8 @@ fn draw_all(ctx: ui::Context) {
     let saved_bg = style.window.fixed_background;
     let saved_col = style.window.background;
     let saved_border = style.window.border;
+    let saved_pad = style.window.padding;
+    let saved_spacing = style.window.spacing;
     style.window.fixed_background = ui::style_item_hide();
     style.window.background = ui::Color { 0, 0, 0, 0 };
     style.window.border = 0.0;

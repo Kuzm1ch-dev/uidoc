@@ -148,7 +148,7 @@ fn collect_fired_actions() {
     binds.fired.clear();
     for i in doc.nodes.len {
         let n = doc.nodes[i];
-        if !n.clicked { continue; }
+        if n.disabled || !n.clicked { continue; }
         let id = node_id(i);
         if id.len == 0 { continue; }
         if binds.debug {

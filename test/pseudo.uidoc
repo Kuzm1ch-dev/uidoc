@@ -1,0 +1,5 @@
+<root>
+  <button id="b1" class="btn" text="Go"/>
+  <button id="b2" class="btn" disabled="true" text="Off"/>
+  <input id="in1" class="field" text="hi"/>
+</root>

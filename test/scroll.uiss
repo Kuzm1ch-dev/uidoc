@@ -1,0 +1,13 @@
+.scroller {
+  width: 120;
+  height: 60;
+  overflow: scroll;
+  background: rgb(40, 40, 40);
+  padding: 4;
+  gap: 4;
+}
+
+.row-item {
+  height: 24;
+  background: rgb(80, 80, 100);
+}

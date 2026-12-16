@@ -1,0 +1,5 @@
+<root>
+  <div id="card" class="shadow-card shadow-bottom">
+    <label text="inc"/>
+  </div>
+</root>

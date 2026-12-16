@@ -96,6 +96,7 @@ recursive fn first_pass(i: i64) {
         content_w = max(content_w, cw);
         content_h = max(content_h, ch);
         n.content_h = content_h;
+        n.content_w = content_w;
     }
 
     var w = if n.style.width >= 0.0 { n.style.width } else { content_w + pad_x };

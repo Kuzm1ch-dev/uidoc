@@ -71,10 +71,10 @@ fn main() {
     uidoc::set_debug(false);
     var theme_light = false;
     var smooth = true; // HiDPI scale + AA
-    if !uidoc::load_stylesheet_file("examples/gallery/gallery.uiss") {
+    if !uidoc::load_stylesheet_file_watched("examples/gallery/gallery.uiss") {
         abort("missing examples/gallery/gallery.uiss");
     }
-    if !uidoc::load_markup_file("examples/gallery/gallery.uidoc") {
+    if !uidoc::load_markup_file_watched("examples/gallery/gallery.uidoc") {
         abort("missing examples/gallery/gallery.uidoc");
     }
 
@@ -107,6 +107,10 @@ fn main() {
         var dt = gfx::delta_time() as f32;
         if dt > 0.05 { dt = 0.05; }
         uidoc::anim_set_dt(dt);
+        if uidoc::reload_if_changed() {
+            last.clear();
+            last.append("hot-reload: uidoc/uiss");
+        }
 
         // Smooth: bake UI at display scale (filters glyphs / softens curves).
         var sc = if smooth { gfx::display_scale() } else { 1.0 };
@@ -163,34 +167,30 @@ fn main() {
         }
 
         if picker {
-            let pop = uidoc::column();
-            uidoc::abs_at(pop, px.x * 0.5 - 100.0, px.y * 0.5 - 80.0, 200.0, 160.0);
-            uidoc::bg(pop, uidoc::rgb(36, 38, 48));
-            {
-                var s .= uidoc::doc.nodes[pop].style;
-                s.radius = 12.0;
-                s.border_w = 1.0;
-                s.border = uidoc::rgb(90, 100, 130);
-                s.pad_l = 12.0; s.pad_r = 12.0; s.pad_t = 12.0; s.pad_b = 12.0;
-                s.gap = 8.0;
+            if !uidoc::modal_is_open() {
+                uidoc::modal_open("Pick a color", 220.0, 160.0);
             }
-            uidoc::label("Pick a color");
-            let row1 = uidoc::row();
-            uidoc::gap(row1, 8.0);
-            swatch_btn("pick.red", 220, 85, 70);
-            swatch_btn("pick.green", 70, 180, 100);
-            swatch_btn("pick.blue", 70, 140, 220);
-            swatch_btn("pick.gold", 240, 200, 80);
-            uidoc::pop();
-            let row2 = uidoc::row();
-            uidoc::gap(row2, 8.0);
-            swatch_btn("pick.purple", 180, 100, 220);
-            swatch_btn("pick.dark", 40, 44, 52);
-            swatch_btn("pick.light", 240, 240, 245);
-            swatch_btn("pick.black", 20, 22, 28);
-            uidoc::pop();
-            uidoc::button("pick.close", "Close");
-            uidoc::pop();
+            let card = uidoc::modal_push(px.x, px.y);
+            if card >= 0 {
+                let row1 = uidoc::row();
+                uidoc::gap(row1, 8.0);
+                swatch_btn("pick.red", 220, 85, 70);
+                swatch_btn("pick.green", 70, 180, 100);
+                swatch_btn("pick.blue", 70, 140, 220);
+                swatch_btn("pick.gold", 240, 200, 80);
+                uidoc::pop();
+                let row2 = uidoc::row();
+                uidoc::gap(row2, 8.0);
+                swatch_btn("pick.purple", 180, 100, 220);
+                swatch_btn("pick.dark", 40, 44, 52);
+                swatch_btn("pick.light", 240, 240, 245);
+                swatch_btn("pick.black", 20, 22, 28);
+                uidoc::pop();
+                uidoc::button("pick.close", "Close");
+                uidoc::pop(); // card
+            }
+        } else if uidoc::modal_is_open() {
+            uidoc::modal_close();
         }
 
         uidoc::end_frame(ctx);
@@ -215,14 +215,17 @@ fn main() {
             last.clear();
             last.append(if smooth { "AA: on (HiDPI scale)" } else { "AA: off (1x crisp)" });
         }
+        uidoc::modal_handle_dim_click();
+        if !uidoc::modal_is_open() && picker { picker = false; }
+
         if uidoc::action_fired("theme_dark") {
             theme_light = false;
-            uidoc::load_stylesheet_file("examples/gallery/gallery.uiss");
+            uidoc::load_stylesheet_file_watched("examples/gallery/gallery.uiss");
             last.clear(); last.append("theme: dark");
         }
         if uidoc::action_fired("theme_light") {
             theme_light = true;
-            uidoc::load_stylesheet_file("examples/gallery/gallery_light.uiss");
+            uidoc::load_stylesheet_file_watched("examples/gallery/gallery_light.uiss");
             last.clear(); last.append("theme: light");
         }
         if uidoc::action_fired("ping_primary") {
@@ -260,7 +263,10 @@ fn main() {
         }
         if uidoc::action_fired("col_a") || uidoc::was_clicked("col.a") { picker = true; edit_col = 0; }
         if uidoc::action_fired("col_b") || uidoc::was_clicked("col.b") { picker = true; edit_col = 1; }
-        if uidoc::was_clicked("pick.close") { picker = false; }
+        if uidoc::was_clicked("pick.close") {
+            picker = false;
+            uidoc::modal_close();
+        }
 
         if uidoc::was_clicked("pick.red") {
             set_col(edit_col, col_a, col_b, 220, 85, 70);

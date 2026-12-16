@@ -65,6 +65,19 @@ let SF_JUSTIFY: i64 = 8192;
 let SF_GRADIENT: i64 = 16384;
 let SF_SHADOW: i64 = 32768;
 let SF_TRANSITION: i64 = 65536;
+let SF_OVERFLOW: i64 = 131072;
+let SF_ELLIPSIS: i64 = 262144;
+let SF_OBJECT_FIT: i64 = 524288;
+
+let PSEUDO_NONE: i64 = 0;
+let PSEUDO_HOVER: i64 = 1;
+let PSEUDO_ACTIVE: i64 = 2;
+let PSEUDO_FOCUS: i64 = 3;
+let PSEUDO_DISABLED: i64 = 4;
+
+let OVERFLOW_VISIBLE: i64 = 0;
+let OVERFLOW_HIDDEN: i64 = 1;
+let OVERFLOW_SCROLL: i64 = 2;
 
 struct Style {
     display: i64 = 1,
@@ -105,6 +118,9 @@ struct Style {
     shadow: Color = Color { r: 0, g: 0, b: 0, a: 0 },
     // background color transition duration in seconds
     transition: f32 = 0.0,
+    overflow: i64 = 0, // OVERFLOW_*
+    ellipsis: bool = false,
+    object_fit: i64 = 0, // 0=fill, 1=contain, 2=cover
     set_flags: i64 = 0,
 }
 
@@ -139,14 +155,22 @@ struct Node {
     // Widget state
     clicked: bool = false,
     hovered: bool = false,
+    hoverable: bool = false,
+    disabled: bool = false,
     scroll_y: f32 = 0.0,
+    scroll_x: f32 = 0.0,
     content_h: f32 = 0.0,
+    content_w: f32 = 0.0,
     // gfx texture id for icon buttons/images (0 = none)
     image: i64 = -1,
     id_at: i64 = 0,
     id_len: i64 = 0,
     text_at: i64 = 0,
     text_len: i64 = 0,
+    class_at: i64 = 0,
+    class_len: i64 = 0,
+    tag_at: i64 = 0,
+    tag_len: i64 = 0,
 }
 
 root struct Doc {
@@ -222,6 +246,36 @@ fn set_text(i: i64, text: const u8[:]) {
     var n .= doc.nodes[i];
     n.text_at = at;
     n.text_len = len;
+}
+
+fn node_class(i: i64) -> const u8[:] {
+    if i < 0 || i >= doc.nodes.len { return ""; }
+    let n = doc.nodes[i];
+    if n.class_len <= 0 { return ""; }
+    doc.bytes[n.class_at..n.class_at + n.class_len]
+}
+
+fn node_tag(i: i64) -> const u8[:] {
+    if i < 0 || i >= doc.nodes.len { return ""; }
+    let n = doc.nodes[i];
+    if n.tag_len <= 0 { return ""; }
+    doc.bytes[n.tag_at..n.tag_at + n.tag_len]
+}
+
+fn set_class(i: i64, name: const u8[:]) {
+    if i < 0 || i >= doc.nodes.len { return; }
+    let at, len = push_bytes(name);
+    var n .= doc.nodes[i];
+    n.class_at = at;
+    n.class_len = len;
+}
+
+fn set_tag(i: i64, name: const u8[:]) {
+    if i < 0 || i >= doc.nodes.len { return; }
+    let at, len = push_bytes(name);
+    var n .= doc.nodes[i];
+    n.tag_at = at;
+    n.tag_len = len;
 }
 
 fn append_child(parent: i64, child: i64) {

@@ -224,13 +224,119 @@ fn parse_markup(src: const u8[:]) -> bool {
     markup.loaded
 }
 
+fn find_substr(hay: const u8[:], needle: const u8[:], from: i64) -> i64 {
+    if needle.len == 0 || from >= hay.len { return -1; }
+    let last = hay.len - needle.len;
+    var i = from;
+    while i <= last {
+        var ok = true;
+        for j in needle.len {
+            if hay[i + j] != needle[j] { ok = false; break; }
+        }
+        if ok { return i; }
+        i += 1;
+    }
+    -1
+}
+
+fn extract_attr_from_tag(tag: const u8[:], key: const u8[:]) -> u8[>..] {
+    var out: u8[>..] = [];
+    var pat: u8[>..] = [];
+    pat.append(key);
+    pat.append("=\"");
+    let at = find_substr(tag, pat, 0);
+    if at < 0 { return out; }
+    var i = at + pat.len;
+    while i < tag.len && tag[i] != '"' {
+        out.push(tag[i]);
+        i += 1;
+    }
+    out
+}
+
+fn rewrite_ids_with_prefix(src: const u8[:], prefix: const u8[:]) -> u8[>..] {
+    var out: u8[>..] = [];
+    if prefix.len == 0 {
+        out.append(src);
+        return out;
+    }
+    var i: i64 = 0;
+    let key: const u8[:] = "id=\"";
+    while i < src.len {
+        let at = find_substr(src, key, i);
+        if at < 0 {
+            out.append(src[i..]);
+            break;
+        }
+        out.append(src[i..at + key.len]);
+        out.append(prefix);
+        i = at + key.len;
+    }
+    out
+}
+
+// Expand <include src="..." id-prefix="..."/> in source text before parse.
+fn expand_include_tags(src: const u8[:]) -> u8[>..] {
+    var out: u8[>..] = [];
+    var i: i64 = 0;
+    let open_tag: const u8[:] = "<include";
+    while i < src.len {
+        let at = find_substr(src, open_tag, i);
+        if at < 0 {
+            out.append(src[i..]);
+            break;
+        }
+        out.append(src[i..at]);
+        var end = find_substr(src, "/>", at);
+        var close_len: i64 = 2;
+        let alt = find_substr(src, "</include>", at);
+        if end < 0 || (alt >= 0 && alt < end) {
+            end = alt;
+            close_len = 10;
+        }
+        if end < 0 {
+            out.append(src[at..]);
+            break;
+        }
+        let tag = src[at..end + close_len];
+        let path = extract_attr_from_tag(tag, "src");
+        let prefix = extract_attr_from_tag(tag, "id-prefix");
+        if path.len > 0 {
+            var frag: u8[>..] = [];
+            if read_file(path, frag) {
+                var body: u8[>..] = [];
+                let r0 = find_substr(frag, "<root", 0);
+                if r0 >= 0 {
+                    let gt = find_substr(frag, ">", r0);
+                    let r1 = find_substr(frag, "</root>", gt);
+                    if gt >= 0 && r1 > gt {
+                        body.append(frag[gt + 1..r1]);
+                    } else {
+                        body.append(frag);
+                    }
+                } else {
+                    body.append(frag);
+                }
+                let rewritten = rewrite_ids_with_prefix(body, prefix);
+                out.append(rewritten);
+            } else {
+                print("[uidoc] include missing: ", path);
+            }
+        }
+        i = end + close_len;
+    }
+    out
+}
+
 fn load_markup_file(path: const u8[:]) -> bool {
     var data: u8[>..] = [];
     if !read_file(path, data) {
         debug_log(str("markup load fail: ", path));
         return false;
     }
-    let ok = parse_markup(data);
+    let expanded = expand_include_tags(data);
+    let expanded2 = expand_include_tags(expanded);
+    let ok = parse_markup(expanded2);
     markup.path.clear();
     markup.path.append(path);
     if binds.debug { print("[uidoc] loaded markup ", path, " nodes=", markup.nodes.len); }
@@ -270,6 +376,7 @@ recursive fn instantiate_node(mi: i64) -> i64 {
     let on_click = mk_attr(mn, "on:click");
     let text_attr = mk_attr(mn, "text");
     let src_attr = mk_attr(mn, "src");
+    let disabled_attr = mk_attr(mn, "disabled");
 
     var ui_i: i64 = -1;
     var skip_children = false;
@@ -484,7 +591,12 @@ recursive fn instantiate_node(mi: i64) -> i64 {
 
     if ui_i < 0 { return -1; }
     if id.len > 0 && node_id(ui_i).len == 0 { set_id(ui_i, id); }
+    if disabled_attr == "true" || disabled_attr == "1" || disabled_attr == "disabled" {
+        var dn .= doc.nodes[ui_i];
+        dn.disabled = true;
+    }
     apply_sheet_to_node(ui_i, tag, id, class_name);
+    scroll_restore_node(ui_i);
     if tag == "link" {
         var s .= doc.nodes[ui_i].style;
         s.background = transparent();

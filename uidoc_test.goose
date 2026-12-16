@@ -292,6 +292,99 @@ fn test_select_options_stretch() {
     print("  ok option w=", ow, " popup w=", pw);
 }
 
+fn test_panel_build_hash() {
+    print("test_panel_build_hash");
+    assert_msg(uidoc::panel_begin("hud", 1), "first build should run");
+    uidoc::panel_end();
+    assert_msg(!uidoc::panel_begin("hud", 1), "same hash skips");
+    uidoc::panel_end();
+    assert_msg(uidoc::panel_begin("hud", 2), "new hash rebuilds");
+    uidoc::panel_end();
+    let h = uidoc::hash_combine3(uidoc::hash_i64(1), uidoc::hash_f32(0.5), uidoc::hash_bool(true));
+    assert_msg(h != 0, "hash_combine3");
+    print("  ok panel hash");
+}
+
+fn test_include_fragment() {
+    print("test_include_fragment");
+    assert_msg(uidoc::load_stylesheet_file("test/include_host.uiss"), "include uiss");
+    assert_msg(uidoc::load_markup_file("test/include_host.uidoc"), "include host");
+    uidoc::begin_frame_input(300.0, 200.0, 0.0, 0.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    assert_msg(uidoc::find_by_id("p.frag.lab") >= 0, "prefixed label missing");
+    assert_msg(uidoc::find_by_id("p.frag.btn") >= 0, "prefixed button missing");
+    assert_msg(uidoc::find_by_id("frag.lab") < 0, "unprefixed id should not exist");
+    print("  ok include + id-prefix");
+}
+
+fn test_scroll_persists_across_frames() {
+    print("test_scroll_persists_across_frames");
+    assert_msg(uidoc::load_stylesheet_file("test/scroll.uiss"), "scroll uiss");
+    assert_msg(uidoc::load_markup_file("test/scroll.uidoc"), "scroll uidoc");
+
+    // Layout once to get scroller rect
+    uidoc::begin_frame_input(200.0, 200.0, 0.0, 0.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let sx, sy, sw, sh = node_rect("sc1");
+    assert_msg(sh <= 61.0, str("scroller height=", sh));
+    let ax, ay, aw, ah = node_rect("it0");
+
+    // Wheel over scroller (negative wheel = scroll down in our handler)
+    let mx = sx + sw * 0.5;
+    let my = sy + sh * 0.5;
+    uidoc::begin_frame_input(200.0, 200.0, mx, my, false, -3.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let sc = uidoc::doc.nodes[uidoc::find_by_id("sc1")];
+    assert_msg(sc.scroll_y > 1.0, str("scroll_y after wheel=", sc.scroll_y));
+    let bx, by, bw, bh = node_rect("it0");
+    assert_msg(by < ay, str("item0 y before=", ay, " after=", by));
+
+    // Next frame, no wheel — offset must persist
+    uidoc::begin_frame_input(200.0, 200.0, mx, my, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let sc2 = uidoc::doc.nodes[uidoc::find_by_id("sc1")];
+    assert_msg(approx(sc2.scroll_y, sc.scroll_y, 0.01),
+               str("scroll lost: ", sc.scroll_y, " -> ", sc2.scroll_y));
+    print("  ok scroll_y=", sc2.scroll_y);
+}
+
+fn test_pseudo_hover_active_disabled() {
+    print("test_pseudo_hover_active_disabled");
+    assert_msg(uidoc::load_stylesheet_file("test/pseudo.uiss"), "pseudo uiss");
+    assert_msg(uidoc::load_markup_file("test/pseudo.uidoc"), "pseudo uidoc");
+
+    // Locate button, then sample with cursor away / over it.
+    uidoc::begin_frame_input(400.0, 200.0, 399.0, 199.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let bx, by, bw, bh = node_rect("b1");
+    let base = node_bg("b1");
+    assert_msg(base.r == 50 && base.g == 50, str("base bg=", base.r, " at ", bx, ",", by));
+    let off = node_bg("b2");
+    assert_msg(off.r == 120, str("disabled bg=", off.r));
+
+    let mx = bx + bw * 0.5;
+    let my = by + bh * 0.5;
+    uidoc::begin_frame_input(400.0, 200.0, mx, my, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let hov = node_bg("b1");
+    assert_msg(hov.r == 200 && hov.g == 100, str("hover bg=", hov.r, ",", hov.g));
+
+    // Active (mouse down on b1)
+    uidoc::begin_frame_input(400.0, 200.0, mx, my, true, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let act = node_bg("b1");
+    assert_msg(act.g == 200, str("active bg g=", act.g));
+
+    print("  ok hover/active/disabled");
+}
+
 fn test_directional_shadows() {
     print("test_directional_shadows");
     assert_msg(uidoc::load_stylesheet_file("test/shadows.uiss"), "shadows uiss");
@@ -352,6 +445,10 @@ fn main() {
     test_light_theme_check_not_dark();
     test_dark_theme_check_not_white();
     test_box_shadow_and_transition_parsed();
+    test_pseudo_hover_active_disabled();
+    test_panel_build_hash();
+    test_include_fragment();
+    test_scroll_persists_across_frames();
     test_directional_shadows();
     test_table_columns_aligned();
     test_select_options_stretch();

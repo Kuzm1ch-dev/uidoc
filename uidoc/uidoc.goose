@@ -24,6 +24,10 @@ import .uidoc_hud;
 import .uidoc_assets;
 import .uidoc_anim;
 import .uidoc_select;
+import .uidoc_scroll;
+import .uidoc_panel;
+import .uidoc_reload;
+import .uidoc_modal;
 
 fn self_test() {
     begin_frame_input(200.0, 100.0, 0.0, 0.0, false, 0.0);

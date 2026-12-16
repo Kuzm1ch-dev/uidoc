@@ -83,10 +83,73 @@ Text fields also use `uidoc::drive_text_field(id, buffer, dt)` for caret / editi
 
 You can still build nodes in code (`uidoc::column()`, `label()`, …) alongside markup — useful for popovers and debug overlays.
 
+## Pseudo-classes
+
+```css
+.btn:hover { background: rgb(96, 138, 210); }
+.btn:active { background: rgb(50, 90, 155); }
+.btn:disabled { background: rgb(55, 60, 72); }
+.field:focus { border-color: rgb(120, 170, 255); }
+```
+
+Markup: `disabled="true"` on buttons/inputs. Hover works on nodes with a `class` (or button/input/scroll).
+
+## Scroll
+
+```xml
+<scroll id="list.scroll" class="list-scroll">...</scroll>
+```
+
+```css
+.list-scroll { height: 110; overflow: scroll; }
+```
+
+Offsets persist by `id` across frames.
+
+## Includes
+
+```xml
+<include src="parts/card.uidoc" id-prefix="a."/>
+```
+
+Expanded when the host `.uidoc` is loaded (nested includes: one extra pass).
+
+## Panel hash (s&box BuildHash-like)
+
+```goose
+if uidoc::panel_begin("hud", uidoc::hash_combine2(hp_i, score)) {
+    // rebuild heavy subtree
+}
+uidoc::panel_end();
+```
+
+## Hot-reload
+
+```goose
+uidoc::load_stylesheet_file_watched("ui/hud.uiss");
+uidoc::load_markup_file_watched("ui/hud.uidoc");
+// each frame:
+uidoc::reload_if_changed();
+```
+
+## Modal
+
+```goose
+uidoc::modal_open("Title", 280.0, 180.0);
+let card = uidoc::modal_push(w, h);
+// ... children ...
+uidoc::pop();
+uidoc::modal_handle_dim_click();
+```
+
 ## Gallery
 
 ```bash
 goose uidoc_gallery.goose
 ```
 
-See `examples/gallery/` for a full widget pass (themes, images, shadows, select, table, flex).
+See `examples/gallery/` for themes, images, shadows, select, table, flex, scroll, include, modal.
+
+## AA / scaling
+
+Gallery enables HiDPI via `ui::set_scale` and `ConvertConfig` (`line_aa` / `shape_aa`). Prefer scale ≥ display density for softer curves; AA toggle is in the gallery header.

@@ -1,0 +1,9 @@
+<root>
+  <scroll id="sc1" class="scroller">
+    <div id="it0" class="row-item"/>
+    <div id="it1" class="row-item"/>
+    <div id="it2" class="row-item"/>
+    <div id="it3" class="row-item"/>
+    <div id="it4" class="row-item"/>
+  </scroll>
+</root>

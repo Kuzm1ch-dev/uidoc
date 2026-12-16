@@ -71,11 +71,16 @@ Gallery covers buttons, inputs, checks/radios, select, tables, flex, **images**,
 ## Features
 
 - Flex layout (`row` / `column`, grow, space-between, stretch)
-- Widgets: label, button, link, input, check, radio, select, bar, table, list, img
-- `.uiss` properties: colors, padding, radius, border, gradient, **box-shadow**, transition
+- Widgets: label, button, link, input, check, radio, select, bar, table, list, img, scroll
+- `.uiss`: colors, padding, radius, border, gradient, box-shadow, transition, overflow
+- Pseudo-classes: `:hover` / `:active` / `:focus` / `:disabled`
+- `<include src>` fragments with `id-prefix`
+- Panel `build_hash` helpers, hot-reload, modal overlay
+- `text-overflow: ellipsis`, `object-fit`
 - Two-way binds: `bind:text`, `bind:value`
 - Actions: `on:click="..."` + `uidoc::action_fired`
-- Host helpers: open URL, load textures from disk
+
+Latest release: see [CHANGELOG.md](CHANGELOG.md) (`v0.2.0`).
 
 ## Use from another project
 

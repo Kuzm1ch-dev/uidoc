@@ -1,0 +1,9 @@
+.chip {
+  background: rgb(90, 120, 180);
+  padding: 4;
+}
+.btn {
+  background: rgb(60, 60, 60);
+  width: 60;
+  height: 24;
+}

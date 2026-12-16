@@ -90,12 +90,6 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
                 bg = lerp_color(bg, n.style.bg2, 0.45);
             }
         }
-        if n.kind == KIND_BUTTON && n.hovered && bg.a > 0 {
-            bg = rgb(clamp_u8(bg.r as i64 + 28), clamp_u8(bg.g as i64 + 28), clamp_u8(bg.b as i64 + 36));
-        }
-        if n.kind == KIND_BUTTON && n.clicked && bg.a > 0 {
-            bg = rgb(clamp_u8(bg.r as i64 + 40), clamp_u8(bg.g as i64 + 40), clamp_u8(bg.b as i64 + 50));
-        }
         if bg.a > 0 {
             ui::fill_rect(ctx, r, rad, to_ui(bg));
         }
@@ -103,10 +97,6 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
 
     var border_w = n.style.border_w;
     var border_c = n.style.border;
-    if n.kind == KIND_INPUT && has_focus(node_id(i)) {
-        border_w = max(border_w, 1.5);
-        border_c = rgb(120, 170, 255);
-    }
     if border_w > 0.0 && border_c.a > 0 {
         ui::stroke_rect(ctx, r, rad, border_w, to_ui(border_c));
     }
@@ -117,6 +107,14 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
         var ih = max(1.0, n.h - inset * 2.0);
         var ix = n.x + inset;
         var iy = n.y + inset;
+        // object-fit: without native tex size, contain letterboxes to square-ish content.
+        if n.style.object_fit == 1 && iw > 0.0 && ih > 0.0 {
+            let side = if iw < ih { iw } else { ih };
+            ix = n.x + (n.w - side) * 0.5;
+            iy = n.y + (n.h - side) * 0.5;
+            iw = side;
+            ih = side;
+        }
         if n.kind == KIND_BUTTON && n.child >= 0 {
             iw = 28.0; ih = 28.0;
             ix = n.x + (n.w - iw) * 0.5;
@@ -136,17 +134,47 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
         let tx = n.x + n.style.pad_l;
         let blank = ui::Color { 0, 0, 0, 0 };
         let tw = max(1.0, n.w - n.style.pad_l - n.style.pad_r);
-        if n.kind == KIND_INPUT && has_focus(node_id(i)) && text_select_all() {
-            let cw = measure_drawn_w(ctx, text, n.style.font_size);
-            ui::fill_rect(ctx, ui::rect(tx, ty, max(2.0, cw), th), 0.0,
-                          to_ui(rgba(80, 140, 230, 120)));
+        var draw_text = text;
+        // Ellipsis: shrink visible prefix (no growable locals — §7.8 with recursive draw).
+        var ellip_cut: i64 = -1;
+        if n.style.ellipsis && n.kind == KIND_LABEL {
+            let full_w = measure_drawn_w(ctx, text, n.style.font_size);
+            if full_w > tw {
+                var cut = text.len;
+                while cut > 0 {
+                    // Approximate: 3 dots ~ same width as 3 chars of this font.
+                    let prefix_w = measure_drawn_w(ctx, text[0..cut], n.style.font_size);
+                    let dots_w = measure_drawn_w(ctx, "...", n.style.font_size);
+                    if prefix_w + dots_w <= tw { break; }
+                    cut -= 1;
+                }
+                ellip_cut = cut;
+            }
         }
-        ui::draw_text(ctx, ui::rect(tx, ty, tw, th),
-                      text, ui::font(ctx), blank, to_ui(n.style.color));
-        if n.kind == KIND_INPUT && has_focus(node_id(i)) && caret_visible() {
-            let cw = measure_drawn_w(ctx, text, n.style.font_size);
-            let cx = tx + cw + 1.0;
-            ui::fill_rect(ctx, ui::rect(cx, ty, 1.5, th), 0.0, to_ui(n.style.color));
+        if ellip_cut >= 0 {
+            // Draw prefix then "..." (two draw_text calls).
+            if ellip_cut > 0 {
+                ui::draw_text(ctx, ui::rect(tx, ty, tw, th),
+                              text[0..ellip_cut], ui::font(ctx), blank, to_ui(n.style.color));
+            }
+            let pw = if ellip_cut > 0 {
+                measure_drawn_w(ctx, text[0..ellip_cut], n.style.font_size)
+            } else { 0.0 };
+            ui::draw_text(ctx, ui::rect(tx + pw, ty, max(1.0, tw - pw), th),
+                          "...", ui::font(ctx), blank, to_ui(n.style.color));
+        } else {
+            if n.kind == KIND_INPUT && has_focus(node_id(i)) && text_select_all() {
+                let cw = measure_drawn_w(ctx, draw_text, n.style.font_size);
+                ui::fill_rect(ctx, ui::rect(tx, ty, max(2.0, cw), th), 0.0,
+                              to_ui(rgba(80, 140, 230, 120)));
+            }
+            ui::draw_text(ctx, ui::rect(tx, ty, tw, th),
+                          draw_text, ui::font(ctx), blank, to_ui(n.style.color));
+            if n.kind == KIND_INPUT && has_focus(node_id(i)) && caret_visible() {
+                let cw = measure_drawn_w(ctx, draw_text, n.style.font_size);
+                let cx = tx + cw + 1.0;
+                ui::fill_rect(ctx, ui::rect(cx, ty, 1.5, th), 0.0, to_ui(n.style.color));
+            }
         }
     } else if n.kind == KIND_INPUT && has_focus(node_id(i)) && caret_visible() {
         let tx = n.x + n.style.pad_l;
@@ -167,7 +195,10 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
     child_clip_y = iy0;
     child_clip_w = max(0.0, ix1 - ix0);
     child_clip_h = max(0.0, iy1 - iy0);
-    let clip_here = n.kind == KIND_BOX || n.kind == KIND_SCROLL || n.abs || node_id(i) == "gallery";
+    let clip_here = n.kind == KIND_SCROLL
+        || n.style.overflow == OVERFLOW_HIDDEN
+        || n.style.overflow == OVERFLOW_SCROLL
+        || n.kind == KIND_BOX || n.abs || node_id(i) == "gallery";
     if clip_here && child_clip_w > 0.0 && child_clip_h > 0.0 {
         ui::push_scissor(ctx, ui::rect(child_clip_x, child_clip_y, child_clip_w, child_clip_h));
     }

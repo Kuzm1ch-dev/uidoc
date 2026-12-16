@@ -1,0 +1,5 @@
+<root>
+  <div id="host">
+    <include src="test/include_frag.uidoc" id-prefix="p."/>
+  </div>
+</root>

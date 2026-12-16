@@ -90,6 +90,20 @@
   box-shadow: 0 2 6 rgba(0, 0, 0, 80);
 }
 
+.btn:hover {
+  background: rgb(96, 138, 210);
+}
+
+.btn:active {
+  background: rgb(50, 90, 155);
+}
+
+.btn:disabled {
+  background: rgb(55, 60, 72);
+  color: rgb(140, 145, 155);
+  border-color: rgb(70, 74, 86);
+}
+
 .btn-ghost {
   background: rgb(50, 54, 64);
   padding: 8;
@@ -98,6 +112,15 @@
   border-width: 1;
   border-color: rgb(70, 76, 90);
   transition: 0.18;
+}
+
+.btn-ghost:hover {
+  background: rgb(62, 68, 82);
+  border-color: rgb(100, 140, 200);
+}
+
+.btn-ghost:active {
+  background: rgb(40, 44, 54);
 }
 
 .btn-theme {
@@ -111,6 +134,11 @@
 .field-lab {
   width: 52;
   color: rgb(200, 210, 220);
+}
+
+.field:focus {
+  border-color: rgb(120, 170, 255);
+  border-width: 1.5;
 }
 
 .field {
@@ -156,6 +184,17 @@
   border-radius: 6;
   padding: 8;
   min-width: 0;
+}
+
+.list-scroll {
+  height: 110;
+  overflow: scroll;
+  min-width: 0;
+  grow: 1;
+  border-radius: 8;
+  border-width: 1;
+  border-color: rgb(55, 60, 72);
+  background: rgb(30, 32, 40);
 }
 
 .list {

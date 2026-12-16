@@ -1,0 +1,4 @@
+<root>
+  <label id="frag.lab" class="chip" text="Included"/>
+  <button id="frag.btn" class="btn" text="IncBtn"/>
+</root>

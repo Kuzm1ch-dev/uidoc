@@ -14,6 +14,7 @@
         <row class="row">
           <button id="btn.primary" class="btn" on:click="ping_primary" text="Primary"/>
           <button id="btn.ghost" class="btn-ghost" on:click="ping_ghost" text="Ghost"/>
+          <button id="btn.off" class="btn" disabled="true" text="Disabled"/>
         </row>
         <link id="lnk.docs" on:click="ping_link" text="Open Nuklear docs (browser)"/>
       </div>
@@ -42,12 +43,13 @@
       </div>
 
       <div class="section">
-        <label class="h" text="Shadows"/>
+        <label class="h" text="Shadows + include"/>
         <row class="row shadows">
           <div id="sh.bottom" class="shadow-card shadow-bottom"><label text="bottom"/></div>
           <div id="sh.top" class="shadow-card shadow-top"><label text="top"/></div>
           <div id="sh.left" class="shadow-card shadow-left"><label text="left"/></div>
           <div id="sh.right" class="shadow-card shadow-right"><label text="right"/></div>
+          <include src="examples/gallery/parts/shadow_card.uidoc" id-prefix="inc."/>
         </row>
       </div>
     </div>
@@ -124,12 +126,17 @@
       </div>
 
       <div class="section">
-        <label class="h" text="List"/>
-        <list id="list.items" class="list">
-          <button id="li.0" class="btn-ghost" on:click="li0" text="Item Alpha"/>
-          <button id="li.1" class="btn-ghost" on:click="li1" text="Item Beta"/>
-          <button id="li.2" class="btn-ghost" on:click="li2" text="Item Gamma"/>
-        </list>
+        <label class="h" text="List (scroll)"/>
+        <scroll id="list.scroll" class="list-scroll">
+          <list id="list.items" class="list">
+            <button id="li.0" class="btn-ghost" on:click="li0" text="Item Alpha"/>
+            <button id="li.1" class="btn-ghost" on:click="li1" text="Item Beta"/>
+            <button id="li.2" class="btn-ghost" on:click="li2" text="Item Gamma"/>
+            <button id="li.3" class="btn-ghost" on:click="li0" text="Item Delta"/>
+            <button id="li.4" class="btn-ghost" on:click="li1" text="Item Epsilon"/>
+            <button id="li.5" class="btn-ghost" on:click="li2" text="Item Zeta"/>
+          </list>
+        </scroll>
       </div>
     </div>
   </row>

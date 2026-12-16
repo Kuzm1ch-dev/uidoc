@@ -7,7 +7,8 @@ import os;
 
 struct StyleRule {
     sel_at: i64 = 0,
-    sel_len: i64 = 0, // ".class" or "#id" or "tag"
+    sel_len: i64 = 0, // ".class" or "#id" or "tag" (without :pseudo)
+    pseudo: i64 = 0,   // PSEUDO_*
     style: Style = Style {},
 }
 
@@ -253,6 +254,22 @@ fn apply_decl(st: Style&, prop: const u8[:], src: const u8[:], i: i64&) {
         if v > 5.0 { v = v / 1000.0; } // treat large values as ms
         st.transition = v;
         st.set_flags |= SF_TRANSITION;
+    } else if prop == "overflow" {
+        let v = parse_ident(src, i);
+        if v == "hidden" { st.overflow = OVERFLOW_HIDDEN; }
+        else if v == "scroll" { st.overflow = OVERFLOW_SCROLL; }
+        else { st.overflow = OVERFLOW_VISIBLE; }
+        st.set_flags |= SF_OVERFLOW;
+    } else if prop == "text-overflow" {
+        let v = parse_ident(src, i);
+        st.ellipsis = v == "ellipsis";
+        st.set_flags |= SF_ELLIPSIS;
+    } else if prop == "object-fit" {
+        let v = parse_ident(src, i);
+        if v == "contain" { st.object_fit = 1; }
+        else if v == "cover" { st.object_fit = 2; }
+        else { st.object_fit = 0; } // fill
+        st.set_flags |= SF_OBJECT_FIT;
     } else {
         while i < src.len && src[i] != ';' && src[i] != '}' { i += 1; }
     }
@@ -269,6 +286,15 @@ fn parse_stylesheet(src: const u8[:]) {
             sel.push(src[i]); i += 1;
         }
         sel.append(parse_ident(src, i));
+        var pseudo = PSEUDO_NONE;
+        if i < src.len && src[i] == ':' {
+            i += 1;
+            let p = parse_ident(src, i);
+            if p == "hover" { pseudo = PSEUDO_HOVER; }
+            else if p == "active" { pseudo = PSEUDO_ACTIVE; }
+            else if p == "focus" { pseudo = PSEUDO_FOCUS; }
+            else if p == "disabled" { pseudo = PSEUDO_DISABLED; }
+        }
         skip_ws(src, i);
         if i >= src.len || src[i] != '{' { break; }
         i += 1;
@@ -285,7 +311,7 @@ fn parse_stylesheet(src: const u8[:]) {
         }
         if i < src.len && src[i] == '}' { i += 1; }
         let at, len = sheet_push(sel);
-        sheet.rules.push(StyleRule { sel_at: at, sel_len: len, style: st });
+        sheet.rules.push(StyleRule { sel_at: at, sel_len: len, pseudo: pseudo, style: st });
     }
 }
 
@@ -346,17 +372,68 @@ fn merge_style(dst: Style&, src: Style) {
         dst.shadow = src.shadow;
     }
     if (f & SF_TRANSITION) != 0 { dst.transition = src.transition; }
+    if (f & SF_OVERFLOW) != 0 { dst.overflow = src.overflow; }
+    if (f & SF_ELLIPSIS) != 0 { dst.ellipsis = src.ellipsis; }
+    if (f & SF_OBJECT_FIT) != 0 { dst.object_fit = src.object_fit; }
     dst.set_flags |= f;
 }
 
+fn rule_matches_base(sel: const u8[:], tag: const u8[:], id: const u8[:], class_name: const u8[:]) -> bool {
+    if sel.len == 0 { return false; }
+    if sel[0] == '.' && class_name.len > 0 && sel[1..] == class_name { return true; }
+    if sel[0] == '#' && id.len > 0 && sel[1..] == id { return true; }
+    if sel == tag { return true; }
+    false
+}
+
 fn apply_sheet_to_node(i: i64, tag: const u8[:], id: const u8[:], class_name: const u8[:]) {
+    if tag.len > 0 { set_tag(i, tag); }
+    if class_name.len > 0 { set_class(i, class_name); }
+    {
+        var n .= doc.nodes[i];
+        if class_name.len > 0
+            || n.kind == KIND_BUTTON || n.kind == KIND_INPUT || n.kind == KIND_SCROLL {
+            n.hoverable = true;
+        }
+    }
     var s .= doc.nodes[i].style;
     for r in sheet.rules.len {
+        if sheet.rules[r].pseudo != PSEUDO_NONE { continue; }
         let sel = rule_sel(sheet.rules[r]);
-        var hit = false;
-        if sel.len > 0 && sel[0] == '.' && class_name.len > 0 && sel[1..] == class_name { hit = true; }
-        else if sel.len > 0 && sel[0] == '#' && id.len > 0 && sel[1..] == id { hit = true; }
-        else if sel == tag { hit = true; }
-        if hit { merge_style(s, sheet.rules[r].style); }
+        if rule_matches_base(sel, tag, id, class_name) {
+            merge_style(s, sheet.rules[r].style);
+        }
+    }
+}
+
+fn node_pseudo_matches(i: i64, pseudo: i64) -> bool {
+    if i < 0 || i >= doc.nodes.len { return false; }
+    let n = doc.nodes[i];
+    if n.disabled && pseudo != PSEUDO_DISABLED { return false; }
+    if pseudo == PSEUDO_HOVER { return n.hovered; }
+    if pseudo == PSEUDO_ACTIVE { return n.clicked || (n.hovered && doc.mouse_down); }
+    if pseudo == PSEUDO_FOCUS {
+        let id = node_id(i);
+        return id.len > 0 && has_focus(id);
+    }
+    if pseudo == PSEUDO_DISABLED { return n.disabled; }
+    false
+}
+
+fn apply_pseudo_styles() {
+    for i in doc.nodes.len {
+        let tag = node_tag(i);
+        let id = node_id(i);
+        let class_name = node_class(i);
+        var s .= doc.nodes[i].style;
+        for r in sheet.rules.len {
+            let pseudo = sheet.rules[r].pseudo;
+            if pseudo == PSEUDO_NONE { continue; }
+            if !node_pseudo_matches(i, pseudo) { continue; }
+            let sel = rule_sel(sheet.rules[r]);
+            if rule_matches_base(sel, tag, id, class_name) {
+                merge_style(s, sheet.rules[r].style);
+            }
+        }
     }
 }

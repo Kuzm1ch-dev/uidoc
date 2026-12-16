@@ -161,12 +161,19 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
     let th = font_line_h(ctx, measure_text_h(n.style.font_size));
     let content_y = n.y + n.style.pad_t;
     let content_h = max(1.0, n.h - n.style.pad_t - n.style.pad_b);
-    // Nuklear centers glyphs in the text rect — match that box exactly for caret.
-    let ty = content_y + max(0.0, (content_h - th) * 0.5);
+    // Nuklear draw_text top-aligns inside the rect — place a th-tall box ourselves.
+    let text_y = content_y + max(0.0, (content_h - th) * 0.5);
+    let text_h = th;
+    let ty = text_y;
     if (n.kind == KIND_LABEL || n.kind == KIND_BUTTON || n.kind == KIND_INPUT) && text.len > 0 {
-        let tx = n.x + n.style.pad_l;
+        var tx = n.x + n.style.pad_l;
         let blank = ui::Color { 0, 0, 0, 0 };
         let tw = max(1.0, n.w - n.style.pad_l - n.style.pad_r);
+        // Compact controls (+/- / x): center the glyph. Wide buttons stay left-padded.
+        if n.kind == KIND_BUTTON && n.w <= 28.0 {
+            let mw = measure_drawn_w(ctx, text, n.style.font_size);
+            if mw < tw { tx = n.x + (n.w - mw) * 0.5; }
+        }
         var draw_text = text;
         // Ellipsis: shrink visible prefix (no growable locals — §7.8 with recursive draw).
         var ellip_cut: i64 = -1;
@@ -187,13 +194,13 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
         if ellip_cut >= 0 {
             // Draw prefix then "..." (two draw_text calls).
             if ellip_cut > 0 {
-                ui::draw_text(ctx, ui::rect(tx, ty, tw, th),
+                ui::draw_text(ctx, ui::rect(tx, text_y, tw, text_h),
                               text[0..ellip_cut], ui::font(ctx), blank, to_ui(n.style.color));
             }
             let pw = if ellip_cut > 0 {
                 measure_drawn_w(ctx, text[0..ellip_cut], n.style.font_size)
             } else { 0.0 };
-            ui::draw_text(ctx, ui::rect(tx + pw, ty, max(1.0, tw - pw), th),
+            ui::draw_text(ctx, ui::rect(tx + pw, text_y, max(1.0, tw - pw), text_h),
                           "...", ui::font(ctx), blank, to_ui(n.style.color));
         } else {
             if n.kind == KIND_INPUT && has_focus(node_id(i)) && text_select_all() {
@@ -201,7 +208,7 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
                 ui::fill_rect(ctx, ui::rect(tx, ty, max(2.0, cw), th), 0.0,
                               to_ui(rgba(80, 140, 230, 120)));
             }
-            ui::draw_text(ctx, ui::rect(tx, ty, tw, th),
+            ui::draw_text(ctx, ui::rect(tx, text_y, tw, text_h),
                           draw_text, ui::font(ctx), blank, to_ui(n.style.color));
             if n.kind == KIND_INPUT && has_focus(node_id(i)) && caret_visible() {
                 let cw = measure_drawn_w(ctx, draw_text, n.style.font_size);
@@ -269,9 +276,15 @@ fn draw_all(ctx: ui::Context) {
     let saved_bg = style.window.fixed_background;
     let saved_col = style.window.background;
     let saved_border = style.window.border;
+    let saved_pad = style.window.padding;
+    let saved_spacing = style.window.spacing;
+    // uidoc lays out in raw screen pixels and hit-tests with gfx mouse.
+    // Any Nuklear window padding clips the left/top edges and desyncs clicks.
     style.window.fixed_background = ui::style_item_hide();
     style.window.background = ui::Color { 0, 0, 0, 0 };
     style.window.border = 0.0;
+    style.window.padding = float2 { 0.0, 0.0 };
+    style.window.spacing = float2 { 0.0, 0.0 };
     ui::set_style(ctx, style);
 
     let flags = ui::WINDOW_NO_SCROLLBAR | ui::WINDOW_NO_INPUT;
@@ -287,5 +300,7 @@ fn draw_all(ctx: ui::Context) {
     style.window.fixed_background = saved_bg;
     style.window.background = saved_col;
     style.window.border = saved_border;
+    style.window.padding = saved_pad;
+    style.window.spacing = saved_spacing;
     ui::set_style(ctx, style);
 }

@@ -40,6 +40,10 @@ fn focused_id() -> const u8[:] {
     focus_id
 }
 
+fn any_text_focused() -> bool {
+    focus_id.len > 0
+}
+
 fn text_select_all() -> bool { select_all }
 
 fn utf8_append_codepoint(buf: u8[>..]&, cp: u32) {

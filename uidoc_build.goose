@@ -48,6 +48,7 @@ fn layout_frame() {
     }
     resolve_input();
     layout_root(doc.screen_w, doc.screen_h);
+    scroll_clamp_all();
     scroll_persist_all();
     apply_pseudo_styles();
 }
@@ -129,6 +130,15 @@ fn button(id: const u8[:], text: const u8[:]) -> i64 {
     s.radius = 0.0;
     style_pad2(s, 8.0, 4.0);
     append_child(current(), i);
+    i
+}
+
+fn text_input(id: const u8[:], text: const u8[:]) -> i64 {
+    let i = button(id, text);
+    doc.nodes[i].kind = KIND_INPUT;
+    var s .= doc.nodes[i].style;
+    s.background = rgb(28, 30, 36);
+    style_pad2(s, 8.0, 4.0);
     i
 }
 
@@ -232,6 +242,10 @@ recursive fn hit_walk(i: i64) {
     if i < 0 || doc.hover >= 0 { return; }
     let n = doc.nodes[i];
     if n.style.display == DISPLAY_NONE { return; }
+    // Clip: do not hit-test children outside scroll/hidden overflow boxes.
+    let clips = n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL
+        || n.style.overflow == OVERFLOW_HIDDEN;
+    if clips && !hit(i, doc.mouse_x, doc.mouse_y) { return; }
     // Walk last sibling first without a growable buffer (recursion rules).
     var last = -1;
     var t = n.child;
@@ -325,8 +339,9 @@ fn end_frame(ctx: ui::Context) {
     }
     resolve_input();
     select_close_if_outside();
-    // Re-layout scroll children after scroll changes
+    // Re-layout scroll children after scroll changes, then clamp to fresh content_h.
     layout_root(doc.screen_w, doc.screen_h);
+    scroll_clamp_all();
     scroll_persist_all();
     let oid = select_open_id();
     if oid.len > 0 { select_remember_face(oid); }

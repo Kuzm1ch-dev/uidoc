@@ -73,6 +73,12 @@ fn scroll_persist_all() {
     }
 }
 
+fn scroll_clamp_all() {
+    for i in doc.nodes.len {
+        scroll_clamp_node(i);
+    }
+}
+
 fn scroll_clamp_node(i: i64) {
     if i < 0 || i >= doc.nodes.len { return; }
     var n .= doc.nodes[i];

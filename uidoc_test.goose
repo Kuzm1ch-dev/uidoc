@@ -292,6 +292,39 @@ fn test_select_options_stretch() {
     print("  ok option w=", ow, " popup w=", pw);
 }
 
+fn test_anim_lerp_darkens_without_u8_wrap() {
+    print("test_anim_lerp_darkens_without_u8_wrap");
+    assert_msg(uidoc::load_stylesheet_file("test/pseudo.uiss"), "uiss");
+    assert_msg(uidoc::load_markup_file("test/pseudo.uidoc"), "uidoc");
+    uidoc::anim_clear();
+    uidoc::anim_set_dt(0.05);
+    // Hover frame
+    uidoc::begin_frame_input(400.0, 200.0, 399.0, 199.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let bx, by, bw, bh = node_rect("b1");
+    let mx = bx + bw * 0.5;
+    let my = by + bh * 0.5;
+    uidoc::begin_frame_input(400.0, 200.0, mx, my, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    // Drive anim as end_frame would
+    uidoc::anim_apply_tree();
+    let hovered = node_bg("b1");
+    assert_msg(hovered.r > 100, str("expected hover bright, got ", hovered.r));
+    // Leave hover and step anim several times toward base
+    for _ in 12 {
+        uidoc::begin_frame_input(400.0, 200.0, 399.0, 199.0, false, 0.0);
+        uidoc::instantiate_markup();
+        uidoc::layout_frame();
+        uidoc::anim_apply_tree();
+    }
+    let back = node_bg("b1");
+    assert_msg(back.r < 80, str("anim stuck bright: r=", back.r, " g=", back.g, " b=", back.b));
+    assert_msg(back.r < hovered.r, "should darken after unhover");
+    print("  ok anim r ", hovered.r, " -> ", back.r);
+}
+
 fn test_panel_build_hash() {
     print("test_panel_build_hash");
     assert_msg(uidoc::panel_begin("hud", 1), "first build should run");
@@ -446,6 +479,7 @@ fn main() {
     test_dark_theme_check_not_white();
     test_box_shadow_and_transition_parsed();
     test_pseudo_hover_active_disabled();
+    test_anim_lerp_darkens_without_u8_wrap();
     test_panel_build_hash();
     test_include_fragment();
     test_scroll_persists_across_frames();

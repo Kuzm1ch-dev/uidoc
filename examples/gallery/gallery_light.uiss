@@ -101,7 +101,8 @@
 .btn:disabled {
   background: rgb(200, 205, 215);
   color: rgb(140, 145, 155);
-  border-color: rgb(180, 185, 195);
+  border-width: 0;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
 .btn-ghost {
@@ -188,6 +189,9 @@
   overflow: scroll;
   min-width: 0;
   grow: 1;
+  align-items: stretch;
+  padding: 4;
+  gap: 3;
   border-radius: 8;
   border-width: 1;
   border-color: rgb(200, 208, 222);
@@ -199,12 +203,11 @@
   align-items: stretch;
   grow: 1;
   min-width: 0;
-  padding: 4;
+  width: 0;
   gap: 3;
-  background: rgb(242, 244, 250);
-  border-radius: 8;
-  border-width: 1;
-  border-color: rgb(200, 208, 222);
+  background: transparent;
+  border-width: 0;
+  padding: 0;
 }
 
 .swatch {

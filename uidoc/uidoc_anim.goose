@@ -68,11 +68,14 @@ fn anim_step_color(cur: Color&, target: Color, dur: f32, dt: f32) {
         return;
     }
     let t = min(1.0, dt / dur);
+    // Cast channels to i64 BEFORE subtract — u8 underflow made colors slam to white.
+    let r0 = cur.r as i64; let g0 = cur.g as i64; let b0 = cur.b as i64; let a0 = cur.a as i64;
+    let r1 = target.r as i64; let g1 = target.g as i64; let b1 = target.b as i64; let a1 = target.a as i64;
     cur = rgba(
-        clamp_u8((cur.r + (target.r - cur.r) * t) as i64),
-        clamp_u8((cur.g + (target.g - cur.g) * t) as i64),
-        clamp_u8((cur.b + (target.b - cur.b) * t) as i64),
-        clamp_u8((cur.a + (target.a - cur.a) * t) as i64)
+        clamp_u8((r0 + (r1 - r0) * t) as i64),
+        clamp_u8((g0 + (g1 - g0) * t) as i64),
+        clamp_u8((b0 + (b1 - b0) * t) as i64),
+        clamp_u8((a0 + (a1 - a0) * t) as i64)
     );
 }
 

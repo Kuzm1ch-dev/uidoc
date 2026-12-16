@@ -244,7 +244,9 @@ fn apply_decl(st: Style&, prop: const u8[:], src: const u8[:], i: i64&) {
         st.shadow_blur = parse_number(src, i);
         skip_ws(src, i);
         st.shadow = parse_color_token(src, i);
-        if st.shadow.a == 0 { st.shadow.a = 90; }
+        // Default alpha only when a real shadow is requested; 0/0/0 + a0 clears it.
+        let no_offset = st.shadow_x == 0.0 && st.shadow_y == 0.0 && st.shadow_blur == 0.0;
+        if st.shadow.a == 0 && !no_offset { st.shadow.a = 90; }
         st.set_flags |= SF_SHADOW;
     } else if prop == "transition" || prop == "transition-ms" {
         // transition: 0.2  (seconds)  or transition-ms: 200

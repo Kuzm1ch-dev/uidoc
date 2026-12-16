@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Kuzm1ch-dev/uidoc/actions/workflows/ci.yml/badge.svg)](https://github.com/Kuzm1ch-dev/uidoc/actions/workflows/ci.yml)
 
-Declarative UI for [Goose](https://github.com/aardappel/goose) — markup (`.uidoc`) + stylesheets (`.uiss`), inspired by [s&box Razor Panels](https://sbox.game/dev/doc/ui/razor-panels/).
+Declarative UI for [Goose](https://github.com/aardappel/goose) — markup (`.uidoc`) + stylesheets (`.uiss`).
 
 UI is **not** a browser. Files look like HTML/CSS for convenience; the tree is laid out and drawn by uidoc on top of the engine’s Nuklear `ui` backend.
 

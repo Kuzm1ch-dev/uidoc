@@ -2,7 +2,7 @@
 //
 //   goose uidoc_gallery.goose
 //
-// Run from the uidoc repo root. Pattern: declarative .uidoc + .uiss (s&box-like).
+// Run from the uidoc repo root. Pattern: declarative .uidoc + .uiss.
 
 import std;
 import gfx;

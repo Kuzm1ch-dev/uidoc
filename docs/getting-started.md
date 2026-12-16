@@ -1,6 +1,6 @@
 # Getting started
 
-uidoc mirrors the s&box Razor Panels idea: author UI with markup + CSS-like styles, drive it from Goose code. There is no HTML renderer — `.uidoc` / `.uiss` are parsed into a flex tree and drawn each frame.
+Author UI with markup + CSS-like styles, drive it from Goose code. There is no HTML renderer — `.uidoc` / `.uiss` are parsed into a flex tree and drawn each frame.
 
 ## Panel lifecycle
 
@@ -114,7 +114,7 @@ Offsets persist by `id` across frames.
 
 Expanded when the host `.uidoc` is loaded (nested includes: one extra pass).
 
-## Panel hash (s&box BuildHash-like)
+## Panel hash
 
 ```goose
 if uidoc::panel_begin("hud", uidoc::hash_combine2(hp_i, score)) {

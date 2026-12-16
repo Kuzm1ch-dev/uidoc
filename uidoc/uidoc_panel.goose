@@ -1,4 +1,4 @@
-// Panel helpers — skip rebuild when build_hash is unchanged (s&box BuildHash-like).
+// Panel helpers — skip rebuild when build_hash is unchanged.
 
 namespace uidoc;
 
@@ -73,7 +73,7 @@ fn panel_invalidate(name: const u8[:]) {
 }
 
 fn hash_mix(a: i64, b: i64) -> i64 {
-    // Simple combine for BuildHash-style helpers.
+    // Simple combine for panel hash helpers.
     a * 1315423911 + b + (a << 6) + (a >> 2)
 }
 

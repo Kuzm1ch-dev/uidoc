@@ -1,4 +1,4 @@
-// Package entry for uidoc — HTML/CSS-inspired UI for Goose (s&box Razor-like).
+// Package entry for uidoc — HTML/CSS-inspired UI for Goose.
 //
 //   import uidoc from "../uidoc/uidoc";
 //

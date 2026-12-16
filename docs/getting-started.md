@@ -80,6 +80,21 @@ In markup: `bind:text="title"`, `bind:value="hp"`.
 
 Text fields also use `uidoc::drive_text_field(id, buffer, dt)` for caret / editing.
 
+## Render quality
+
+uidoc draws **vector primitives** (rects, circles, lines) through Nuklear → gfx. There is no Skia/Pathfinder backend: edge AA comes from `ui::ConvertConfig`, and on 1× Windows displays small widgets still look stair-stepped unless you supersample.
+
+Helpers in `uidoc_host`:
+
+```goose
+ui::set_scale(ctx, uidoc::suggested_ui_scale());
+let cfg = uidoc::default_convert_config(true); // 64 circle/arc segments + line/shape AA
+```
+
+For gallery-grade smoothness: keep layout in **screen units**, set `ui::set_scale(ctx, suggested_ui_scale() * 2)`, render into a `COLOR_TARGET` of size `screen * scale` via `uidoc::ss_begin`, then `uidoc::blit_ss_to_screen` with a linear sampler (see `examples/gallery/gallery.goose`). Toggle AA off for a crisp 1× path. Keep the font bake near CSS `font-size` (gallery uses 16px) — a larger bake only widens glyphs while boxes stay the same.
+
+Limits: `box-shadow` stays stepped plates (not gaussian); complex SVG is out of scope; MSAA on `ui::render` is not used.
+
 ## Imperative escape hatch
 
 You can still build nodes in code (`uidoc::column()`, `label()`, …) alongside markup — useful for popovers and debug overlays.

@@ -40,6 +40,10 @@ fn focused_id() -> const u8[:] {
     focus_id
 }
 
+fn any_text_focused() -> bool {
+    focus_id.len > 0
+}
+
 fn text_select_all() -> bool { select_all }
 
 fn utf8_append_codepoint(buf: u8[>..]&, cp: u32) {
@@ -95,7 +99,7 @@ fn drive_text_field(id: const u8[:], buf: u8[>..]&, dt: f32) -> bool {
                 select_all = true;
                 caret_on = true;
                 caret_t = 0.0;
-            } else if e.keycode == 8 {
+            } else if e.keycode == 8 && !e.repeat {
                 if select_all {
                     buf.clear();
                     select_all = false;
@@ -116,22 +120,8 @@ fn drive_text_field(id: const u8[:], buf: u8[>..]&, dt: f32) -> bool {
             caret_t = 0.0;
         }
     }
-    if gfx::key_pressed("Backspace") {
-        if select_all {
-            buf.clear();
-            select_all = false;
-        } else {
-            utf8_pop_char(buf);
-        }
-        changed = true;
-        caret_on = true;
-    }
-    if gfx::key_pressed("Return") {
-        focus_clear();
-    }
-    if gfx::key_pressed("Escape") {
-        focus_clear();
-    }
+    // Backspace / Enter / Escape come through EVENT_KEY above.
+    // Do not also consume gfx::key_pressed — that deleted two characters per key.
     changed
 }
 

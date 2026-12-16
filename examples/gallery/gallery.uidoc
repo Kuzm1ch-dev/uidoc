@@ -47,10 +47,10 @@
         <label class="h" text="Shadows + include"/>
         <label class="sub" text="box-shadow offset; last card from include"/>
         <row class="row shadows">
-          <div id="sh.bottom" class="shadow-card shadow-bottom"><label text="bot"/></div>
-          <div id="sh.top" class="shadow-card shadow-top"><label text="top"/></div>
-          <div id="sh.left" class="shadow-card shadow-left"><label text="left"/></div>
-          <div id="sh.right" class="shadow-card shadow-right"><label text="right"/></div>
+          <div id="sh.bottom" class="shadow-card shadow-bottom"><label class="on-card" text="bot"/></div>
+          <div id="sh.top" class="shadow-card shadow-top"><label class="on-card" text="top"/></div>
+          <div id="sh.left" class="shadow-card shadow-left"><label class="on-card" text="left"/></div>
+          <div id="sh.right" class="shadow-card shadow-right"><label class="on-card" text="right"/></div>
           <include src="examples/gallery/parts/shadow_card.uidoc" id-prefix="inc."/>
         </row>
       </div>

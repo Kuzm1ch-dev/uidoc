@@ -279,3 +279,127 @@ fn image_load(path: const u8[:]) -> i64 {
 }
 
 fn image_ok(tex_id: i64) -> bool { tex_id > 0 }
+
+// --- Soft AA widget marks (64x64 coverage masks) ------------------------------
+
+var mark_check_tex: i64 = -1;
+var mark_radio_tex: i64 = -1;
+var mark_opened: i64 = 0;
+
+fn dist_point_seg(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
+    let abx = bx - ax;
+    let aby = by - ay;
+    let apx = px - ax;
+    let apy = py - ay;
+    let ab2 = abx * abx + aby * aby;
+    var t = 0.0;
+    if ab2 > 0.0001 { t = (apx * abx + apy * aby) / ab2; }
+    if t < 0.0 { t = 0.0; }
+    if t > 1.0 { t = 1.0; }
+    let cx = ax + abx * t;
+    let cy = ay + aby * t;
+    let dx = px - cx;
+    let dy = py - cy;
+    sqrt(dx * dx + dy * dy) as f32
+}
+
+fn coverage_edge(d: f32, half_w: f32) -> f32 {
+    // 1 inside stroke, 0 outside, smooth ~1px AA fringe.
+    let a = half_w + 0.75 - d;
+    if a <= 0.0 { return 0.0; }
+    if a >= 1.5 { return 1.0; }
+    a / 1.5
+}
+
+fn upload_rgba_tex(px: const u8[:], w: i64, h: i64) -> i64 {
+    if gfx::open_count() == 0 { return -1; }
+    let t = gfx::texture2d(w, h);
+    if t.id == 0 { return -1; }
+    if !gfx::update_texture(t, px) {
+        gfx::release(t);
+        return -1;
+    }
+    t.id
+}
+
+fn bake_check_mark() -> i64 {
+    let w = 64;
+    let h = 64;
+    var px: u8[>..] = [];
+    for _ in w * h * 4 { px.push(0); }
+    // Check stroke in normalized 64px space.
+    let ax = 14.0; let ay = 32.0;
+    let bx = 26.0; let by = 44.0;
+    let cx = 50.0; let cy = 18.0;
+    let half = 3.2;
+    var y: i64 = 0;
+    while y < h {
+        var x: i64 = 0;
+        while x < w {
+            let fx = x + 0.5;
+            let fy = y + 0.5;
+            let d1 = dist_point_seg(fx, fy, ax, ay, bx, by);
+            let d2 = dist_point_seg(fx, fy, bx, by, cx, cy);
+            let d = if d1 < d2 { d1 } else { d2 };
+            let a = coverage_edge(d, half);
+            if a > 0.01 {
+                let ai = clamp_u8((a * 255.0) as i64);
+                let i = (y * w + x) * 4;
+                px[i] = 255; px[i + 1] = 255; px[i + 2] = 255; px[i + 3] = ai;
+            }
+            x += 1;
+        }
+        y += 1;
+    }
+    upload_rgba_tex(px, w, h)
+}
+
+fn bake_radio_dot() -> i64 {
+    let w = 64;
+    let h = 64;
+    var px: u8[>..] = [];
+    for _ in w * h * 4 { px.push(0); }
+    let cx = 32.0;
+    let cy = 32.0;
+    let r = 14.0;
+    var y: i64 = 0;
+    while y < h {
+        var x: i64 = 0;
+        while x < w {
+            let fx = x + 0.5;
+            let fy = y + 0.5;
+            let dx = fx - cx;
+            let dy = fy - cy;
+            let d = sqrt(dx * dx + dy * dy) as f32;
+            let fill = r + 0.75 - d;
+            var cov = 0.0;
+            if fill >= 1.5 { cov = 1.0; }
+            else if fill > 0.0 { cov = fill / 1.5; }
+            if cov > 0.01 {
+                let ai = clamp_u8((cov * 255.0) as i64);
+                let i = (y * w + x) * 4;
+                px[i] = 255; px[i + 1] = 255; px[i + 2] = 255; px[i + 3] = ai;
+            }
+            x += 1;
+        }
+        y += 1;
+    }
+    upload_rgba_tex(px, w, h)
+}
+
+fn ensure_widget_marks() {
+    if mark_opened == gfx::open_count() && mark_check_tex > 0 && mark_radio_tex > 0 { return; }
+    mark_opened = gfx::open_count();
+    mark_check_tex = bake_check_mark();
+    mark_radio_tex = bake_radio_dot();
+}
+
+fn mark_check_id() -> i64 {
+    ensure_widget_marks();
+    mark_check_tex
+}
+
+fn mark_radio_id() -> i64 {
+    ensure_widget_marks();
+    mark_radio_tex
+}

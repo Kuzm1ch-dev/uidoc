@@ -100,7 +100,8 @@ goose check uidoc.goose   # typecheck the package
 - `<include src>` fragments with `id-prefix`
 - Panel `build_hash` helpers, hot-reload, modal overlay
 - Images: png/bmp (+ jpeg where gfx allows); simple svg (`rect`/`circle`)
-- Scrollbar thumb on overflowing scrollers
+- Soft AA check/radio mark textures; scrollbar thumb
+- Quality helpers: `suggested_ui_scale`, `default_convert_config`, 2× supersample blit
 - `text-overflow: ellipsis`, `object-fit`
 - Two-way binds: `bind:text`, `bind:value`
 - Actions: `on:click="..."` + `uidoc::action_fired`

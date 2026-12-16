@@ -60,14 +60,20 @@ recursive fn first_pass(i: i64) {
     if n.kind == KIND_LABEL || n.kind == KIND_BUTTON || n.kind == KIND_INPUT {
         content_w = measure_text_w(node_text(i), n.style.font_size);
         content_h = measure_text_h(n.style.font_size);
-        if n.kind == KIND_BUTTON || n.kind == KIND_INPUT {
+        if n.kind == KIND_BUTTON {
             content_w += 4.0;
+            content_h = max(content_h, 18.0);
+        }
+        // Inputs often grow in a row — never let typed text drive preferred width
+        // (that made search fields expand while typing).
+        if n.kind == KIND_INPUT {
+            content_w = if n.style.min_width > 1.0 { n.style.min_width } else { 64.0 };
             content_h = max(content_h, 18.0);
         }
     }
     if n.kind == KIND_CHECK || n.kind == KIND_RADIO {
-        content_w = if n.style.width >= 0.0 { n.style.width } else { 18.0 };
-        content_h = if n.style.height >= 0.0 { n.style.height } else { 18.0 };
+        content_w = if n.style.width >= 0.0 { n.style.width } else { 20.0 };
+        content_h = if n.style.height >= 0.0 { n.style.height } else { 20.0 };
     }
     if n.kind == KIND_IMAGE {
         content_w = if n.style.width >= 0.0 { n.style.width } else { 16.0 };
@@ -103,8 +109,9 @@ recursive fn first_pass(i: i64) {
         n.content_w = content_w;
     }
 
-    var w = if n.style.width >= 0.0 { n.style.width } else { content_w + pad_x };
-    var h = if n.style.height >= 0.0 { n.style.height } else { content_h + pad_y };
+    // width/height 0 means "auto" (call sites use size(id, 0, h) to set height only).
+    var w = if n.style.width > 0.0 { n.style.width } else { content_w + pad_x };
+    var h = if n.style.height > 0.0 { n.style.height } else { content_h + pad_y };
     w = clamp_size(w, n.style.min_width, n.style.max_width);
     h = clamp_size(h, n.style.min_height, n.style.max_height);
     n.w = w;
@@ -118,7 +125,13 @@ recursive fn layout_children(i: i64) {
 
     let inner_x = n.x + n.style.pad_l;
     let inner_y = n.y + n.style.pad_t;
-    let inner_w = max(0.0, n.w - n.style.pad_l - n.style.pad_r);
+    // Reserve a right gutter when this box scrolls vertically.
+    var scroll_gutter: f32 = 0.0;
+    if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL {
+        let ih = max(0.0, n.h - n.style.pad_t - n.style.pad_b);
+        if n.content_h > ih + 1.0 { scroll_gutter = 12.0; }
+    }
+    let inner_w = max(0.0, n.w - n.style.pad_l - n.style.pad_r - scroll_gutter);
     let inner_h = max(0.0, n.h - n.style.pad_t - n.style.pad_b);
     let dir = n.style.direction;
     let main_size = if dir == FLEX_ROW { inner_w } else { inner_h };
@@ -135,8 +148,8 @@ recursive fn layout_children(i: i64) {
             child_n += 1;
             total_base += child_base_main(dir, c) + child_margin_main(dir, c);
             if c.style.grow > 0.0 { total_grow += c.style.grow; }
-            let sh = if c.style.shrink > 0.0 { c.style.shrink } else { 1.0 };
-            total_shrink += sh;
+            // shrink 0 = do not shrink (CSS flex). Default style.shrink is 1.
+            if c.style.shrink > 0.0 { total_shrink += c.style.shrink; }
         }
         kid = c.next;
     }
@@ -159,7 +172,11 @@ recursive fn layout_children(i: i64) {
         between_extra = free / (child_n - 1);
     }
 
-    let scroll = if n.kind == KIND_SCROLL { n.scroll_y } else { 0.0 };
+    let scroll = if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL {
+        n.scroll_y
+    } else {
+        0.0
+    };
 
     kid = n.child;
     var kid_i: i64 = 0;
@@ -175,9 +192,8 @@ recursive fn layout_children(i: i64) {
             var main = child_base_main(dir, c);
             if free > 0.0 && c.style.grow > 0.0 && total_grow > 0.0 {
                 main += free * (c.style.grow / total_grow);
-            } else if free < 0.0 && total_shrink > 0.0 {
-                let sh = if c.style.shrink > 0.0 { c.style.shrink } else { 1.0 };
-                main += free * (sh / total_shrink);
+            } else if free < 0.0 && c.style.shrink > 0.0 && total_shrink > 0.0 {
+                main += free * (c.style.shrink / total_shrink);
                 if main < 0.0 { main = 0.0; }
             }
             let min_main = if dir == FLEX_ROW { c.style.min_width } else { c.style.min_height };
@@ -229,6 +245,27 @@ recursive fn layout_children(i: i64) {
         layout_children(kid);
         kid = next;
         kid_i += 1;
+    }
+
+    // Actual content extent after positions (first_pass can under-count).
+    if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL {
+        var extent: f32 = 0.0;
+        var sk = n.child;
+        while sk >= 0 {
+            let c = doc.nodes[sk];
+            if !c.abs {
+                let bottom = if dir == FLEX_ROW {
+                    (c.x - inner_x + scroll) + c.w + c.style.margin_r
+                } else {
+                    (c.y - inner_y + scroll) + c.h + c.style.margin_b
+                };
+                if bottom > extent { extent = bottom; }
+            }
+            sk = c.next;
+        }
+        var sn .= doc.nodes[i];
+        sn.content_h = extent;
+        if dir == FLEX_ROW { sn.content_w = extent; }
     }
 }
 

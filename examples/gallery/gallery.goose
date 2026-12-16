@@ -3,6 +3,7 @@
 //   goose examples/gallery/gallery.goose
 //
 // Run from the uidoc repo root.
+// AA on: 2x supersample + high ConvertConfig; AA off: 1x crisp.
 
 import std;
 import gfx;
@@ -17,7 +18,8 @@ fn open_gallery_ui() -> ui::Context {
     let atlas = ui::create_font_atlas();
     if atlas.id != 0 {
         let ranges: u32[2] = [32, 126];
-        // Bake at 16px; set_scale() later multiplies for HiDPI.
+        // Bake at layout size (CSS font-size ~13). Larger bake only widens glyphs
+        // while boxes stay the same — text clips. Sharpness comes from 2× supersample.
         let font = ui::add_font_from_memory(atlas, ROBOTO, 16.0, ui::FontConfig {}, ranges);
         if font.id != 0 && ui::bake(atlas) {
             let ctx = ui::create_context(font);
@@ -70,7 +72,7 @@ fn main() {
 
     uidoc::set_debug(false);
     var theme_light = false;
-    var smooth = true; // HiDPI scale + AA
+    var smooth = true; // 2x supersample + Nuklear AA
     if !uidoc::load_stylesheet_file_watched("examples/gallery/gallery.uiss") {
         abort("missing examples/gallery/gallery.uiss");
     }
@@ -112,16 +114,13 @@ fn main() {
             last.append("hot-reload: uidoc/uiss");
         }
 
-        // Smooth: bake UI at display scale (filters glyphs / softens curves).
-        var sc = if smooth { gfx::display_scale() } else { 1.0 };
-        if sc < 1.0 { sc = 1.0; }
-        if sc > 3.0 { sc = 3.0; }
-        // Also respect pixel density on high-DPI screens.
-        let dens = gfx::pixel_density();
-        if smooth && dens > sc { sc = dens; }
-        if sc > 3.0 { sc = 3.0; }
+        // Layout in screen units; set_scale multiplies convert() pixels.
+        // AA on → suggested_scale * 2 (supersample), then blit with LINEAR.
+        var sc = if smooth { uidoc::suggested_ui_scale() * 2.0 } else { 1.0 };
+        if sc > 6.0 { sc = 6.0; }
         ui::set_scale(ctx, sc);
 
+        // Text fields use the previous frame's nodes — before begin_frame clears.
         uidoc::drive_text_field("in.name", name, dt);
         uidoc::drive_text_field("in.search", search, dt);
 
@@ -139,6 +138,7 @@ fn main() {
         uidoc::bind_set_value("hp", hp);
 
         uidoc::begin_frame(px.x, px.y);
+
         if uidoc::doc.root >= 0 {
             var s .= uidoc::doc.nodes[uidoc::doc.root].style;
             s.background = if theme_light {
@@ -187,7 +187,7 @@ fn main() {
                 swatch_btn("pick.black", 20, 22, 28);
                 uidoc::pop();
                 uidoc::button("pick.close", "Close");
-                uidoc::pop(); // card
+                uidoc::pop();
             }
         } else if uidoc::modal_is_open() {
             uidoc::modal_close();
@@ -199,21 +199,22 @@ fn main() {
         } else {
             float4 { 0.06, 0.07, 0.09, 1.0 }
         };
-        if gfx::begin_pass(gfx::screen(), gfx::Texture { 0 }, bg) {
-            gfx::end_pass();
+        let cfg = uidoc::default_convert_config(smooth);
+        if smooth {
+            let hi = uidoc::ss_begin(bg, sc);
+            ui::render(ctx, hi, cfg);
+            uidoc::blit_ss_to_screen(hi, bg);
+        } else {
+            if gfx::begin_pass(gfx::screen(), gfx::Texture { 0 }, bg) {
+                gfx::end_pass();
+            }
+            ui::render(ctx, gfx::screen(), cfg);
         }
-        var cfg = ui::ConvertConfig {};
-        cfg.line_aa = smooth;
-        cfg.shape_aa = smooth;
-        cfg.circle_segment_count = if smooth { 36 } else { 12 };
-        cfg.arc_segment_count = if smooth { 36 } else { 12 };
-        cfg.curve_segment_count = if smooth { 36 } else { 12 };
-        ui::render(ctx, gfx::screen(), cfg);
 
         if uidoc::action_fired("toggle_aa") || uidoc::was_clicked("aa.toggle") {
             smooth = !smooth;
             last.clear();
-            last.append(if smooth { "AA: on (HiDPI scale)" } else { "AA: off (1x crisp)" });
+            last.append(if smooth { "AA: on (2x supersample)" } else { "AA: off (1x crisp)" });
         }
         uidoc::modal_handle_dim_click();
         if !uidoc::modal_is_open() && picker { picker = false; }

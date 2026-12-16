@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: headless tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Goose
+        env:
+          GOOSE_TAG: v2026.6
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libc6-dev
+          curl -fsSL -o /tmp/goose.tgz \
+            "https://github.com/aardappel/goose/releases/download/${GOOSE_TAG}/goose-v2026.6-linux-x64.tar.gz"
+          mkdir -p "$HOME/goose"
+          tar -xzf /tmp/goose.tgz -C "$HOME/goose"
+          if [ -x "$HOME/goose/goose" ]; then
+            echo "$HOME/goose" >> "$GITHUB_PATH"
+          else
+            bin=$(find "$HOME/goose" -type f -name goose -perm -111 | head -n1)
+            echo "$(dirname "$bin")" >> "$GITHUB_PATH"
+          fi
+
+      - name: goose version
+        run: goose version
+
+      - name: Check package
+        run: goose check uidoc/uidoc.goose
+
+      - name: Run headless suite
+        run: goose uidoc_test.goose

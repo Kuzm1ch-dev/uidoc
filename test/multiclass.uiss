@@ -1,0 +1,8 @@
+.shadow-card {
+  width: 40;
+  height: 30;
+  background: rgb(200, 200, 210);
+}
+.shadow-bottom {
+  box-shadow: 0 8 14 rgba(0, 0, 0, 160);
+}

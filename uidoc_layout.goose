@@ -65,6 +65,10 @@ recursive fn first_pass(i: i64) {
             content_h = max(content_h, 18.0);
         }
     }
+    if n.kind == KIND_CHECK || n.kind == KIND_RADIO {
+        content_w = if n.style.width >= 0.0 { n.style.width } else { 18.0 };
+        content_h = if n.style.height >= 0.0 { n.style.height } else { 18.0 };
+    }
     if n.kind == KIND_IMAGE {
         content_w = if n.style.width >= 0.0 { n.style.width } else { 16.0 };
         content_h = if n.style.height >= 0.0 { n.style.height } else { 16.0 };
@@ -138,6 +142,11 @@ recursive fn layout_children(i: i64) {
     }
     let gaps = max(0, child_n - 1) * n.style.gap;
     var free = main_size - total_base - gaps;
+    // Scroll viewports must not flex-shrink content into the clip rect —
+    // overflow is intentional and driven by scroll_y.
+    if (n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL) && free < 0.0 {
+        free = 0.0;
+    }
 
     var cursor = if dir == FLEX_ROW { inner_x } else { inner_y };
     if n.style.justify == JUSTIFY_CENTER && free > 0.0 && total_grow <= 0.0 {

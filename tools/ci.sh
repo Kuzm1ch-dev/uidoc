@@ -3,6 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 goose version
-goose check uidoc/uidoc.goose
-goose uidoc_test.goose
+goose check uidoc.goose
+goose test/uidoc_test.goose
 echo "CI OK"

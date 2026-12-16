@@ -27,6 +27,8 @@ let KIND_BUTTON: i64 = 2;
 let KIND_INPUT: i64 = 3;
 let KIND_IMAGE: i64 = 4;
 let KIND_SCROLL: i64 = 5;
+let KIND_CHECK: i64 = 6;
+let KIND_RADIO: i64 = 7;
 
 struct Color {
     r: u8 = 0,
@@ -68,6 +70,7 @@ let SF_TRANSITION: i64 = 65536;
 let SF_OVERFLOW: i64 = 131072;
 let SF_ELLIPSIS: i64 = 262144;
 let SF_OBJECT_FIT: i64 = 524288;
+let SF_SHRINK: i64 = 1048576;
 
 let PSEUDO_NONE: i64 = 0;
 let PSEUDO_HOVER: i64 = 1;
@@ -157,6 +160,7 @@ struct Node {
     hovered: bool = false,
     hoverable: bool = false,
     disabled: bool = false,
+    checked: bool = false,
     scroll_y: f32 = 0.0,
     scroll_x: f32 = 0.0,
     content_h: f32 = 0.0,

@@ -9,7 +9,8 @@ UI is **not** a browser. Files look like HTML/CSS for convenience; the tree is l
 ## Quick start
 
 ```goose
-import uidoc from "../uidoc/uidoc";   // path to this package
+import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
+// or: import uidoc from "github.com/Kuzm1ch-dev/uidoc@v0.2.1";
 
 fn draw_hud(ctx: ui::Context, w: f32, h: f32) {
     uidoc::load_stylesheet_file("ui/hud.uiss");
@@ -19,6 +20,16 @@ fn draw_hud(ctx: ui::Context, w: f32, h: f32) {
     uidoc::instantiate_markup();
     uidoc::end_frame(ctx);
 }
+```
+
+Goose fetches the package into `~/.goose/pkg` on first use (`goose fetch` if you want it offline later). Prefer a **tag** pin (`@v0.2.1`); bump when you want a newer release.
+
+All `load_*_file`, `<include src>`, and `<img src>` paths are **cwd-relative** (usually the repo / game root).
+
+While developing uidoc itself, use a path instead:
+
+```goose
+import uidoc from "../uidoc";   // directory that contains uidoc.goose
 ```
 
 ### Markup (`.uidoc`)
@@ -52,39 +63,59 @@ fn draw_hud(ctx: ui::Context, w: f32, h: f32) {
 
 | Path | Purpose |
 |------|---------|
-| `uidoc/` | Library package (`import uidoc from "./uidoc"`) |
-| `examples/gallery/` | Widget gallery markup + themes + assets |
-| `test/` | Headless layout/style fixtures |
+| `uidoc.goose` | Package entry (`namespace uidoc`) |
+| `uidoc_*.goose` | Package modules |
+| `examples/gallery/` | Interactive widget gallery |
+| `test/` | Headless fixtures + test runner |
 | `docs/` | Guides |
 
-## Run examples & tests
+## Examples
 
-From this repo root (Goose + gfx/ui available):
+From the **repo root** (Goose with `gfx` / `ui`):
 
 ```bash
-goose uidoc_gallery.goose   # interactive widget gallery
-goose uidoc_test.goose      # headless regressions
+goose examples/gallery/gallery.goose
 ```
 
-Gallery covers buttons, inputs, checks/radios, select, tables, flex, **images**, directional **box-shadows**, themes, and AA toggle.
+Loads `examples/gallery/gallery.uidoc` + dark/light `.uiss`, icons, shadows, scroll, themes, AA toggle.
+
+## Tests
+
+```bash
+goose test/uidoc_test.goose
+```
+
+Headless layout/style/widget regressions (no window). CI runs the same command.
+
+```bash
+goose check uidoc.goose   # typecheck the package
+```
 
 ## Features
 
 - Flex layout (`row` / `column`, grow, space-between, stretch)
 - Widgets: label, button, link, input, check, radio, select, bar, table, list, img, scroll
-- `.uiss`: colors, padding, radius, border, gradient, box-shadow, transition, overflow
+- `.uiss`: colors, padding, radius, border, gradient, box-shadow, transition, overflow, comma selectors
 - Pseudo-classes: `:hover` / `:active` / `:focus` / `:disabled`
 - `<include src>` fragments with `id-prefix`
 - Panel `build_hash` helpers, hot-reload, modal overlay
+- Images: png/bmp (+ jpeg where gfx allows); simple svg (`rect`/`circle`)
+- Scrollbar thumb on overflowing scrollers
 - `text-overflow: ellipsis`, `object-fit`
 - Two-way binds: `bind:text`, `bind:value`
 - Actions: `on:click="..."` + `uidoc::action_fired`
 
-Latest release: see [CHANGELOG.md](CHANGELOG.md) (`v0.2.0`).
+Latest release: see [CHANGELOG.md](CHANGELOG.md) (`v0.2.1`).
 
 ## Use from another project
 
-### Git submodule (recommended)
+**GitHub (usual):**
+
+```goose
+import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
+```
+
+**Git submodule** (path import of a local checkout):
 
 ```bash
 git submodule add https://github.com/Kuzm1ch-dev/uidoc.git uidoc
@@ -92,20 +123,7 @@ git submodule update --init --recursive
 ```
 
 ```goose
-import uidoc from "./uidoc/uidoc";
-```
-
-### Sibling checkout
-
-```
-Projects/
-  uidoc/           ← this repo
-  goose-engine/
-  Drift/
-```
-
-```goose
-import uidoc from "../uidoc/uidoc";
+import uidoc from "./uidoc";
 ```
 
 Point `load_*_file` paths at your game’s UI folder (cwd-relative).
@@ -115,8 +133,8 @@ Point `load_*_file` paths at your game’s UI folder (cwd-relative).
 GitHub Actions installs Goose `v2026.6` and runs:
 
 ```bash
-goose check uidoc/uidoc.goose
-goose uidoc_test.goose
+goose check uidoc.goose
+goose test/uidoc_test.goose
 ```
 
 ## Docs
@@ -126,4 +144,4 @@ goose uidoc_test.goose
 
 ## License
 
-Same terms as your Goose / engine project unless otherwise noted.
+MIT — see [LICENSE](LICENSE).

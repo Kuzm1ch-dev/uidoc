@@ -56,7 +56,7 @@
   border-radius: 10;
   border-width: 1;
   border-color: rgb(58, 62, 74);
-  box-shadow: 0 4 12 rgba(0, 0, 0, 90);
+  box-shadow: 0 3 0 rgba(0, 0, 0, 70);
   transition: 0.2;
   align-items: stretch;
 }
@@ -188,29 +188,40 @@
 }
 
 .list-scroll {
-  height: 110;
+  height: 130;
   overflow: scroll;
   min-width: 0;
   grow: 1;
+  flex-direction: column;
   align-items: stretch;
-  padding: 4;
-  gap: 3;
+  padding: 6;
+  gap: 4;
   border-radius: 8;
   border-width: 1;
   border-color: rgb(55, 60, 72);
-  background: rgb(30, 32, 40);
+  background: rgb(24, 26, 32);
 }
 
-.list {
-  flex-direction: column;
-  align-items: stretch;
-  grow: 1;
-  min-width: 0;
-  width: 0; /* flex stretch: fill scroll width */
-  gap: 3;
-  background: transparent;
-  border-width: 0;
-  padding: 0;
+.list-item {
+  background: rgb(50, 54, 64);
+  padding: 8;
+  min-height: 30;
+  height: 30;
+  shrink: 0;
+  color: rgb(220, 225, 235);
+  border-radius: 6;
+  border-width: 1;
+  border-color: rgb(70, 76, 90);
+  transition: 0.15;
+}
+
+.list-item:hover {
+  background: rgb(62, 68, 82);
+  border-color: rgb(100, 140, 200);
+}
+
+.list-item:active {
+  background: rgb(40, 44, 54);
 }
 
 .swatch {
@@ -228,63 +239,80 @@
 }
 
 .shadows {
-  gap: 12;
-  height: 64;
+  gap: 20;
+  height: 100;
+  padding: 26;
   align: center;
+  justify-content: center;
+  background: rgb(58, 62, 74);
+  border-radius: 10;
+  border-width: 1;
+  border-color: rgb(72, 78, 92);
 }
 
 .shadow-card {
-  width: 56;
-  height: 44;
-  background: rgb(55, 60, 72);
+  width: 58;
+  height: 48;
+  background: rgb(236, 240, 248);
   border-radius: 8;
+  border-width: 1;
+  border-color: rgb(210, 218, 232);
   align-items: center;
   justify-content: center;
-  color: rgb(220, 225, 235);
+  color: rgb(30, 36, 48);
 }
 
 .shadow-bottom {
-  box-shadow: 0 8 14 rgba(0, 0, 0, 160);
+  box-shadow: 0 10 16 rgba(0, 0, 0, 220);
 }
 
 .shadow-top {
-  box-shadow: 0 -8 14 rgba(0, 0, 0, 160);
+  box-shadow: 0 -10 16 rgba(0, 0, 0, 220);
 }
 
 .shadow-left {
-  box-shadow: -8 0 14 rgba(0, 0, 0, 160);
+  box-shadow: -10 0 16 rgba(0, 0, 0, 220);
 }
 
 .shadow-right {
-  box-shadow: 8 0 14 rgba(0, 0, 0, 160);
+  box-shadow: 10 0 16 rgba(0, 0, 0, 220);
 }
 
-.toggle {
+.shadow-inc {
+  box-shadow: 0 10 16 rgba(40, 90, 200, 200);
+  border-color: rgb(120, 160, 230);
+}
+
+check, .toggle {
+  width: 18;
+  height: 18;
   background: rgb(50, 54, 64);
-  color: rgb(230, 235, 245);
-  border-radius: 6;
-  border-width: 1;
-  border-color: rgb(80, 88, 104);
-  padding: 4;
+  color: rgb(245, 248, 255);
+  border-radius: 4;
+  border-width: 1.5;
+  border-color: rgb(110, 120, 140);
+  padding: 0;
   transition: 0.15;
 }
 
-check {
-  background: rgb(50, 54, 64);
-  color: rgb(230, 235, 245);
-  border-radius: 6;
-  border-width: 1;
-  border-color: rgb(80, 88, 104);
-  padding: 4;
+check:hover, .toggle:hover {
+  border-color: rgb(140, 170, 220);
 }
 
 radio {
+  width: 18;
+  height: 18;
   background: rgb(50, 54, 64);
-  color: rgb(230, 235, 245);
-  border-radius: 6;
-  border-width: 1;
-  border-color: rgb(80, 88, 104);
-  padding: 4;
+  color: rgb(90, 150, 230);
+  border-radius: 9;
+  border-width: 1.5;
+  border-color: rgb(110, 120, 140);
+  padding: 0;
+  transition: 0.15;
+}
+
+radio:hover {
+  border-color: rgb(140, 170, 220);
 }
 
 .flex-demo {

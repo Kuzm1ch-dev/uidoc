@@ -1,15 +1,15 @@
 // uidoc widget gallery — styles, themes, text input, color picker, links.
 //
-//   goose uidoc_gallery.goose
+//   goose examples/gallery/gallery.goose
 //
-// Run from the uidoc repo root. Pattern: declarative .uidoc + .uiss.
+// Run from the uidoc repo root.
 
 import std;
 import gfx;
 import ui;
-import uidoc from "./uidoc";
+import uidoc from "../..";
 
-let ROBOTO: const u8[:] = embed_file("examples/gallery/assets/Roboto-Regular.ttf");
+let ROBOTO: const u8[:] = embed_file("assets/Roboto-Regular.ttf");
 
 var font_atlas: ui::FontAtlas;
 

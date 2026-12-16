@@ -252,10 +252,21 @@ recursive fn hit_walk(i: i64) {
         last = prev;
     }
     if doc.hover < 0 && hit(i, doc.mouse_x, doc.mouse_y) {
-        if n.hoverable || n.kind == KIND_BUTTON || n.kind == KIND_INPUT || n.kind == KIND_SCROLL {
+        if n.hoverable || n.kind == KIND_BUTTON || n.kind == KIND_INPUT || n.kind == KIND_SCROLL
+            || n.kind == KIND_CHECK || n.kind == KIND_RADIO {
             doc.hover = i;
         }
     }
+}
+
+fn find_scroll_ancestor(i: i64) -> i64 {
+    var t = i;
+    while t >= 0 {
+        let n = doc.nodes[t];
+        if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL { return t; }
+        t = n.parent;
+    }
+    -1
 }
 
 fn resolve_input() {
@@ -267,7 +278,8 @@ fn resolve_input() {
         var n .= doc.nodes[i];
         n.hovered = i == doc.hover;
         n.clicked = false;
-        if !n.disabled && (n.kind == KIND_BUTTON || n.kind == KIND_INPUT) && n.hovered && doc.mouse_pressed {
+        if !n.disabled && (n.kind == KIND_BUTTON || n.kind == KIND_INPUT
+            || n.kind == KIND_CHECK || n.kind == KIND_RADIO) && n.hovered && doc.mouse_pressed {
             n.clicked = true;
             doc.active = i;
             if n.kind == KIND_INPUT {
@@ -278,10 +290,15 @@ fn resolve_input() {
                 }
             }
         }
-        if n.kind == KIND_SCROLL && n.hovered && doc.wheel != 0.0 {
-            n.scroll_y -= doc.wheel * 24.0;
-            scroll_clamp_node(i);
-            scroll_persist_node(i);
+    }
+    // Wheel over any descendant of a scroller (buttons/list rows steal hover).
+    if doc.wheel != 0.0 && doc.hover >= 0 {
+        let si = find_scroll_ancestor(doc.hover);
+        if si >= 0 {
+            var sn .= doc.nodes[si];
+            sn.scroll_y -= doc.wheel * 24.0;
+            scroll_clamp_node(si);
+            scroll_persist_node(si);
         }
     }
     // Click empty space clears text focus.

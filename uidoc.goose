@@ -1,13 +1,14 @@
 // Package entry for uidoc — HTML/CSS-inspired UI for Goose.
 //
-//   import uidoc from "../uidoc/uidoc";
+//   import uidoc from "Kuzm1ch-dev/uidoc@v0.2.1";
+//   import uidoc from "..";   // local path to this repo
 //
 // Frame:
 //   uidoc::begin_frame(w, h);
 //   ... build tree with column/row/label/button ...
 //   uidoc::end_frame(ui_ctx);
 //
-// Docs: ../README.md  |  Gallery: goose uidoc_gallery.goose
+// Docs: README.md  |  Gallery: goose examples/gallery/gallery.goose
 
 namespace uidoc;
 
@@ -41,5 +42,5 @@ fn self_test() {
     assert(doc.nodes.len >= 3);
     assert(doc.root >= 0);
     clear();
-    print("uidoc: ok — full suite: goose uidoc_test.goose");
+    print("uidoc: ok — full suite: goose test/uidoc_test.goose");
 }

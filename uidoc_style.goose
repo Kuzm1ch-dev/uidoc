@@ -196,6 +196,9 @@ fn apply_decl(st: Style&, prop: const u8[:], src: const u8[:], i: i64&) {
     } else if prop == "grow" || prop == "flex-grow" {
         st.grow = parse_number(src, i);
         st.set_flags |= SF_GROW;
+    } else if prop == "shrink" || prop == "flex-shrink" {
+        st.shrink = parse_number(src, i);
+        st.set_flags |= SF_SHRINK;
     } else if prop == "font-size" {
         st.font_size = parse_number(src, i);
         st.set_flags |= SF_FONT;
@@ -277,29 +280,42 @@ fn apply_decl(st: Style&, prop: const u8[:], src: const u8[:], i: i64&) {
     }
 }
 
+fn push_rule_from_selector_text(raw: const u8[:], st: Style) {
+    // One selector: optional ./#, ident, optional :pseudo
+    var i: i64 = 0;
+    skip_ws(raw, i);
+    if i >= raw.len { return; }
+    var sel: u8[>..] = [];
+    if raw[i] == '.' || raw[i] == '#' {
+        sel.push(raw[i]); i += 1;
+    }
+    sel.append(parse_ident(raw, i));
+    var pseudo = PSEUDO_NONE;
+    if i < raw.len && raw[i] == ':' {
+        i += 1;
+        let p = parse_ident(raw, i);
+        if p == "hover" { pseudo = PSEUDO_HOVER; }
+        else if p == "active" { pseudo = PSEUDO_ACTIVE; }
+        else if p == "focus" { pseudo = PSEUDO_FOCUS; }
+        else if p == "disabled" { pseudo = PSEUDO_DISABLED; }
+    }
+    if sel.len == 0 { return; }
+    let at, len = sheet_push(sel);
+    sheet.rules.push(StyleRule { sel_at: at, sel_len: len, pseudo: pseudo, style: st });
+}
+
 fn parse_stylesheet(src: const u8[:]) {
     sheet_clear();
     var i: i64 = 0;
     while i < src.len {
         skip_ws(src, i);
         if i >= src.len { break; }
-        var sel: u8[>..] = [];
-        if src[i] == '.' || src[i] == '#' {
-            sel.push(src[i]); i += 1;
-        }
-        sel.append(parse_ident(src, i));
-        var pseudo = PSEUDO_NONE;
-        if i < src.len && src[i] == ':' {
-            i += 1;
-            let p = parse_ident(src, i);
-            if p == "hover" { pseudo = PSEUDO_HOVER; }
-            else if p == "active" { pseudo = PSEUDO_ACTIVE; }
-            else if p == "focus" { pseudo = PSEUDO_FOCUS; }
-            else if p == "disabled" { pseudo = PSEUDO_DISABLED; }
-        }
-        skip_ws(src, i);
-        if i >= src.len || src[i] != '{' { break; }
-        i += 1;
+        // Selector list before '{': `.a, check:hover, #x`
+        let sel_start = i;
+        while i < src.len && src[i] != '{' { i += 1; }
+        if i >= src.len { break; }
+        let sel_blob = src[sel_start..i];
+        i += 1; // skip '{'
         var st = style_default();
         while i < src.len && src[i] != '}' {
             skip_ws(src, i);
@@ -312,8 +328,15 @@ fn parse_stylesheet(src: const u8[:]) {
             if i < src.len && src[i] == ';' { i += 1; }
         }
         if i < src.len && src[i] == '}' { i += 1; }
-        let at, len = sheet_push(sel);
-        sheet.rules.push(StyleRule { sel_at: at, sel_len: len, pseudo: pseudo, style: st });
+        // Split selectors on commas.
+        var a: i64 = 0;
+        while a <= sel_blob.len {
+            var b = a;
+            while b < sel_blob.len && sel_blob[b] != ',' { b += 1; }
+            push_rule_from_selector_text(sel_blob[a..b], st);
+            if b >= sel_blob.len { break; }
+            a = b + 1;
+        }
     }
 }
 
@@ -358,6 +381,7 @@ fn merge_style(dst: Style&, src: Style) {
     }
     if (f & SF_GAP) != 0 { dst.gap = src.gap; }
     if (f & SF_GROW) != 0 { dst.grow = src.grow; }
+    if (f & SF_SHRINK) != 0 { dst.shrink = src.shrink; }
     if (f & SF_FONT) != 0 { dst.font_size = src.font_size; }
     if (f & SF_RADIUS) != 0 { dst.radius = src.radius; }
     if (f & SF_BORDER) != 0 {
@@ -380,9 +404,21 @@ fn merge_style(dst: Style&, src: Style) {
     dst.set_flags |= f;
 }
 
+fn class_attr_has(class_attr: const u8[:], name: const u8[:]) -> bool {
+    if name.len == 0 || class_attr.len == 0 { return false; }
+    var i: i64 = 0;
+    while i < class_attr.len {
+        while i < class_attr.len && (class_attr[i] == ' ' || class_attr[i] == '\t') { i += 1; }
+        let start = i;
+        while i < class_attr.len && class_attr[i] != ' ' && class_attr[i] != '\t' { i += 1; }
+        if i > start && class_attr[start..i] == name { return true; }
+    }
+    false
+}
+
 fn rule_matches_base(sel: const u8[:], tag: const u8[:], id: const u8[:], class_name: const u8[:]) -> bool {
     if sel.len == 0 { return false; }
-    if sel[0] == '.' && class_name.len > 0 && sel[1..] == class_name { return true; }
+    if sel[0] == '.' && class_attr_has(class_name, sel[1..]) { return true; }
     if sel[0] == '#' && id.len > 0 && sel[1..] == id { return true; }
     if sel == tag { return true; }
     false

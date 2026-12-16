@@ -2,6 +2,7 @@
   width: 120;
   height: 60;
   overflow: scroll;
+  align-items: stretch;
   background: rgb(40, 40, 40);
   padding: 4;
   gap: 4;

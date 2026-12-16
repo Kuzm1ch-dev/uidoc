@@ -32,20 +32,22 @@
       </div>
 
       <div class="section">
-        <label class="h" text="Images (png / jpeg)"/>
+        <label class="h" text="Images (png / jpeg / svg)"/>
         <row class="row icons">
           <img id="img.eye" class="icon" src="examples/gallery/assets/eye.png"/>
           <img id="img.pal" class="icon" src="examples/gallery/assets/palette.png"/>
           <img id="img.box" class="icon" src="examples/gallery/assets/box.png"/>
-          <img id="img.jpg" class="icon" src="uidoc/sample.jpg"/>
+          <img id="img.jpg" class="icon" src="sample.jpg"/>
+          <img id="img.svg" class="icon" src="sample.svg"/>
         </row>
-        <label class="sub" text="load via img src — svg later"/>
+        <label class="sub" text="cwd-relative src; svg = simple rect/circle"/>
       </div>
 
       <div class="section">
         <label class="h" text="Shadows + include"/>
+        <label class="sub" text="box-shadow offset; last card from include"/>
         <row class="row shadows">
-          <div id="sh.bottom" class="shadow-card shadow-bottom"><label text="bottom"/></div>
+          <div id="sh.bottom" class="shadow-card shadow-bottom"><label text="bot"/></div>
           <div id="sh.top" class="shadow-card shadow-top"><label text="top"/></div>
           <div id="sh.left" class="shadow-card shadow-left"><label text="left"/></div>
           <div id="sh.right" class="shadow-card shadow-right"><label text="right"/></div>
@@ -58,17 +60,17 @@
       <div class="section">
         <label class="h" text="Checks / Radios"/>
         <row class="row">
-          <check id="chk.a" class="toggle" on:click="toggle_a" bind:value="chk_a"/>
+          <check id="chk.a" on:click="toggle_a" bind:value="chk_a"/>
           <label text="Enable fog"/>
         </row>
         <row class="row">
-          <check id="chk.b" class="toggle" on:click="toggle_b" bind:value="chk_b"/>
+          <check id="chk.b" on:click="toggle_b" bind:value="chk_b"/>
           <label text="Shadows"/>
         </row>
         <row class="row">
-          <radio id="rad.1" class="toggle" on:click="rad_1" bind:value="rad1"/>
+          <radio id="rad.1" on:click="rad_1" bind:value="rad1"/>
           <label text="Low"/>
-          <radio id="rad.2" class="toggle" on:click="rad_2" bind:value="rad2"/>
+          <radio id="rad.2" on:click="rad_2" bind:value="rad2"/>
           <label text="High"/>
         </row>
       </div>
@@ -128,14 +130,14 @@
       <div class="section">
         <label class="h" text="List (scroll)"/>
         <scroll id="list.scroll" class="list-scroll">
-          <list id="list.items" class="list">
-            <button id="li.0" class="btn-ghost" on:click="li0" text="Item Alpha"/>
-            <button id="li.1" class="btn-ghost" on:click="li1" text="Item Beta"/>
-            <button id="li.2" class="btn-ghost" on:click="li2" text="Item Gamma"/>
-            <button id="li.3" class="btn-ghost" on:click="li0" text="Item Delta"/>
-            <button id="li.4" class="btn-ghost" on:click="li1" text="Item Epsilon"/>
-            <button id="li.5" class="btn-ghost" on:click="li2" text="Item Zeta"/>
-          </list>
+          <button id="li.0" class="list-item" on:click="li0" text="Item Alpha"/>
+          <button id="li.1" class="list-item" on:click="li1" text="Item Beta"/>
+          <button id="li.2" class="list-item" on:click="li2" text="Item Gamma"/>
+          <button id="li.3" class="list-item" on:click="li0" text="Item Delta"/>
+          <button id="li.4" class="list-item" on:click="li1" text="Item Epsilon"/>
+          <button id="li.5" class="list-item" on:click="li2" text="Item Zeta"/>
+          <button id="li.6" class="list-item" on:click="li0" text="Item Eta"/>
+          <button id="li.7" class="list-item" on:click="li1" text="Item Theta"/>
         </scroll>
       </div>
     </div>

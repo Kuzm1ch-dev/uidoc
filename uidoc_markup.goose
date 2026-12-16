@@ -354,7 +354,8 @@ fn tag_kind(tag: const u8[:]) -> i64 {
     if tag == "input" { return KIND_INPUT; }
     if tag == "img" { return KIND_IMAGE; }
     if tag == "scroll" { return KIND_SCROLL; }
-    if tag == "check" || tag == "radio" { return KIND_BUTTON; }
+    if tag == "check" { return KIND_CHECK; }
+    if tag == "radio" { return KIND_RADIO; }
     if tag == "color" { return KIND_BUTTON; }
     KIND_BOX
 }
@@ -408,12 +409,32 @@ recursive fn instantiate_node(mi: i64) -> i64 {
         }
     } else if tag == "scroll" {
         ui_i = scroll_box(if id.len > 0 { id } else { "scroll" });
-    } else if tag == "button" || tag == "check" || tag == "radio" || tag == "color" || tag == "option" {
+    } else if tag == "check" || tag == "radio" {
+        let bid = if id.len > 0 { id } else { if tag == "check" { "chk" } else { "rad" } };
+        let kind = if tag == "check" { KIND_CHECK } else { KIND_RADIO };
+        ui_i = alloc(kind);
+        set_id(ui_i, bid);
+        append_child(current(), ui_i);
+        let on = bind_get_number(if bind_value.len > 0 { bind_value } else { id }) > 0.5;
+        {
+            var n .= doc.nodes[ui_i];
+            n.hoverable = true;
+            n.checked = on;
+            var s .= n.style;
+            s.width = 18.0;
+            s.height = 18.0;
+            s.radius = if tag == "check" { 4.0 } else { 9.0 };
+            s.border_w = 1.5;
+            s.border = rgb(120, 130, 150);
+            s.background = rgb(50, 54, 64);
+            s.color = rgb(245, 248, 255); // mark color when checked
+            s.set_flags |= SF_WIDTH | SF_HEIGHT | SF_RADIUS | SF_BORDER | SF_BG | SF_COLOR;
+            style_pad(s, 0.0);
+        }
+    } else if tag == "button" || tag == "color" || tag == "option" {
         var caption: u8[>..] = [];
         if text_attr.len > 0 { caption.append(text_attr); }
         else if mn.text_len > 0 { caption.append(mk_slice(mn.text_at, mn.text_len)); }
-        else if tag == "check" { caption.append("[ ]"); }
-        else if tag == "radio" { caption.append("( )"); }
         else if tag == "color" { caption.append(" "); }
         else { caption.append("Button"); }
         if bind_text.len > 0 {
@@ -422,18 +443,6 @@ recursive fn instantiate_node(mi: i64) -> i64 {
         }
         let bid = if id.len > 0 { id } else { "btn" };
         ui_i = button(bid, caption);
-        if tag == "check" || tag == "radio" {
-            let on = bind_get_number(if bind_value.len > 0 { bind_value } else { id }) > 0.5;
-            set_text(ui_i, if tag == "check" {
-                if on { "[x]" } else { "[ ]" }
-            } else {
-                if on { "(*)" } else { "( )" }
-            });
-            // Themeable via check/radio rules — drop hardcoded dark fill.
-            var s .= doc.nodes[ui_i].style;
-            s.background = transparent();
-            s.border_w = 0.0;
-        }
         if tag == "color" {
             var s .= doc.nodes[ui_i].style;
             s.background = rgb(220, 90, 70);
@@ -604,14 +613,6 @@ recursive fn instantiate_node(mi: i64) -> i64 {
         s.radius = 0.0;
         if (s.set_flags & SF_COLOR) == 0 { s.color = rgb(120, 170, 255); }
     }
-    if tag == "check" || tag == "radio" {
-        // Stylesheet may set background; if still unset, keep transparent.
-        if (doc.nodes[ui_i].style.set_flags & SF_BG) == 0 {
-            var s .= doc.nodes[ui_i].style;
-            s.background = transparent();
-        }
-    }
-
     if bind_width.len > 0 && tag != "bar" {
         let w = bind_get_number(bind_width);
         var s .= doc.nodes[ui_i].style;

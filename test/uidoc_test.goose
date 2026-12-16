@@ -1,11 +1,11 @@
 // Headless uidoc regression suite — no gallery clicking required.
 //
-//   goose uidoc_test.goose
+//   goose test/uidoc_test.goose
 //
 // Wired from tools/run_tests.ps1. Every layout/theme/select regression lands here.
 
 import std;
-import uidoc from "./uidoc";
+import uidoc from "..";
 
 fn approx(a: f32, b: f32, eps: f32) -> bool {
     let d = if a > b { a - b } else { b - a };
@@ -363,15 +363,20 @@ fn test_scroll_persists_across_frames() {
     let sx, sy, sw, sh = node_rect("sc1");
     assert_msg(sh <= 61.0, str("scroller height=", sh));
     let ax, ay, aw, ah = node_rect("it0");
+    // Overflow must not flex-shrink rows into the viewport (gallery list bug).
+    assert_msg(approx(ah, 24.0, 0.5), str("item height shrunk=", ah));
+    assert_msg(aw > 50.0, str("item should stretch width=", aw));
 
-    // Wheel over scroller (negative wheel = scroll down in our handler)
-    let mx = sx + sw * 0.5;
-    let my = sy + sh * 0.5;
+    // Wheel while hovering a child row (gallery: buttons steal hover from scroll).
+    let ix, iy, iw, ih = node_rect("it0");
+    let mx = ix + iw * 0.5;
+    let my = iy + ih * 0.5;
     uidoc::begin_frame_input(200.0, 200.0, mx, my, false, -3.0);
     uidoc::instantiate_markup();
     uidoc::layout_frame();
+    assert_msg(uidoc::doc.hover == uidoc::find_by_id("it0"), "hover should be child row");
     let sc = uidoc::doc.nodes[uidoc::find_by_id("sc1")];
-    assert_msg(sc.scroll_y > 1.0, str("scroll_y after wheel=", sc.scroll_y));
+    assert_msg(sc.scroll_y > 1.0, str("scroll_y after wheel on child=", sc.scroll_y));
     let bx, by, bw, bh = node_rect("it0");
     assert_msg(by < ay, str("item0 y before=", ay, " after=", by));
 
@@ -436,6 +441,36 @@ fn test_directional_shadows() {
     print("  ok directional shadows");
 }
 
+fn test_multi_class_selectors() {
+    print("test_multi_class_selectors");
+    assert_msg(uidoc::load_stylesheet_file("test/multiclass.uiss"), "multiclass uiss");
+    assert_msg(uidoc::load_markup_file("test/multiclass.uidoc"), "multiclass uidoc");
+    uidoc::begin_frame_input(200.0, 100.0, 0.0, 0.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let i = uidoc::find_by_id("card");
+    assert_msg(i >= 0, "card missing");
+    let n = uidoc::doc.nodes[i];
+    assert_msg(approx(n.w, 40.0, 0.5), str("width from .shadow-card=", n.w));
+    assert_msg(approx(n.h, 30.0, 0.5), str("height from .shadow-card=", n.h));
+    assert_msg(n.style.background.r == 200, "bg from .shadow-card");
+    assert_msg((n.style.set_flags & uidoc::SF_SHADOW) != 0, "SF_SHADOW from .shadow-bottom");
+    assert_msg(approx(n.style.shadow_y, 8.0, 0.01), "shadow_y from .shadow-bottom");
+    print("  ok multi-class");
+}
+
+fn test_comma_selectors() {
+    print("test_comma_selectors");
+    assert_msg(uidoc::load_stylesheet_file("test/comma.uiss"), "comma uiss");
+    assert_msg(uidoc::load_markup_file("test/check_dark.uidoc"), "check markup");
+    uidoc::begin_frame_input(200.0, 100.0, 0.0, 0.0, false, 0.0);
+    uidoc::instantiate_markup();
+    uidoc::layout_frame();
+    let bg = node_bg("chk.a");
+    assert_msg(bg.r == 10 && bg.g == 20 && bg.b == 30, str("comma rule bg=", bg.r, ",", bg.g, ",", bg.b));
+    print("  ok comma selectors");
+}
+
 fn test_theme_switch_no_overflow() {
     print("test_theme_switch_no_overflow");
     let vw = 1100.0;
@@ -484,6 +519,8 @@ fn main() {
     test_include_fragment();
     test_scroll_persists_across_frames();
     test_directional_shadows();
+    test_multi_class_selectors();
+    test_comma_selectors();
     test_table_columns_aligned();
     test_select_options_stretch();
     test_gallery_fits_and_no_option_leak();

@@ -34,7 +34,7 @@ jobs:
         run: goose version
 
       - name: Check package
-        run: goose check uidoc/uidoc.goose
+        run: goose check uidoc.goose
 
       - name: Run headless suite
-        run: goose uidoc_test.goose
+        run: goose test/uidoc_test.goose

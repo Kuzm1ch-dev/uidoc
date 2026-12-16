@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2.1 — 2026-12-16
+
+### Added
+- Geometric `check` / `radio` widgets (no `[x]` / `(*)` text)
+- Visible scrollbar thumb on overflowing `scroll` / `overflow: scroll`
+- Comma-separated `.uiss` selectors (`check, .toggle { ... }`)
+- Simple SVG loader (`rect` / `circle` + `#rrggbb` fills → RGBA texture)
+- Multi-class selectors (`class="a b"`)
+- Wheel scroll when hovering scroll children (buttons/list rows)
+
+### Fixed
+- Flex shrink no longer crushes scroll content into the viewport
+- `box-shadow` no longer expands past rounded corners (bleeding plates)
+- Package layout flattened to repo root (`import … from "Kuzm1ch-dev/uidoc@…"`)
+- Gallery / tests live under `examples/gallery/` and `test/`
+
+### Changed
+- Shadow soft approx uses more steps from `blur` (still not a real gaussian — Nuklear limitation)
+
 ## v0.2.0 — 2026-12-16
 
 ### Added

@@ -46,7 +46,7 @@ Attributes:
 - `text` / `bind:text` — static or bound string
 - `bind:value` — numeric bind (checks, bars)
 - `on:click` — action name
-- `src` — image path (cwd-relative)
+- `src` — image path (**cwd-relative**, same as `load_*_file` / `<include>`)
 
 ## Stylesheets
 
@@ -54,7 +54,8 @@ Attributes:
 
 - layout: `direction`, `gap`, `padding`, `width` / `height`, `grow`, `justify-content`, `align-items`
 - paint: `background`, `background-gradient`, `color`, `border-width`, `border-color`, `border-radius`
-- effects: `box-shadow: offset-x offset-y blur color` (negative offsets = top / left)
+- effects: `box-shadow: offset-x offset-y blur color` (negative offsets = top / left; soft approx, not gaussian)
+- selectors: `.class`, `#id`, `tag`, comma lists (`check, .toggle`), `:hover` / `:active` / `:focus` / `:disabled`
 - motion: `transition` (seconds) or `transition-ms`
 
 Directional shadows:
@@ -145,7 +146,7 @@ uidoc::modal_handle_dim_click();
 ## Gallery
 
 ```bash
-goose uidoc_gallery.goose
+goose examples/gallery/gallery.goose
 ```
 
 See `examples/gallery/` for themes, images, shadows, select, table, flex, scroll, include, modal.

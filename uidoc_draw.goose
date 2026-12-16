@@ -72,12 +72,22 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
     let r = ui::rect(n.x, n.y, n.w, n.h);
     let rad = n.style.radius;
     if (n.style.set_flags & SF_SHADOW) != 0 && n.style.shadow.a > 0 {
-        let blur = max(0.0, n.style.shadow_blur);
-        let sx = n.x + n.style.shadow_x - blur * 0.25;
-        let sy = n.y + n.style.shadow_y - blur * 0.25;
-        let sw = n.w + blur * 0.5;
-        let sh = n.h + blur * 0.5;
-        ui::fill_rect(ctx, ui::rect(sx, sy, sw, sh), rad + blur * 0.15, to_ui(n.style.shadow));
+        // Soft approx: same-size plates stepped along offset. Blur only adds
+        // more steps (no size grow — that peeked past rounded corners).
+        let col = n.style.shadow;
+        var steps = 3 + (max(0.0, n.style.shadow_blur) / 4.0) as i64;
+        if steps < 3 { steps = 3; }
+        if steps > 10 { steps = 10; }
+        var s: i64 = 1;
+        while s <= steps {
+            let t = s / steps;
+            let a = clamp_u8((col.a * (12 + s * (70 / steps))) / 100);
+            let sx = n.x + n.style.shadow_x * t;
+            let sy = n.y + n.style.shadow_y * t;
+            ui::fill_rect(ctx, ui::rect(sx, sy, n.w, n.h), rad,
+                          to_ui(rgba(col.r, col.g, col.b, a)));
+            s += 1;
+        }
     }
     if n.style.background.a > 0 {
         var bg = n.style.background;
@@ -99,6 +109,29 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
     var border_c = n.style.border;
     if border_w > 0.0 && border_c.a > 0 {
         ui::stroke_rect(ctx, r, rad, border_w, to_ui(border_c));
+    }
+
+    // Checkbox / radio marks (geometry — no "[x]" / "(*)" text).
+    if n.kind == KIND_CHECK && n.checked {
+        let mark = if n.style.color.a > 0 { n.style.color } else { rgb(245, 248, 255) };
+        let accent = rgb(70, 130, 210);
+        ui::fill_rect(ctx, r, rad, to_ui(accent));
+        if border_w > 0.0 {
+            ui::stroke_rect(ctx, r, rad, border_w, to_ui(border_c));
+        }
+        // Stepped bars approximating a ✓ (no diagonal primitives).
+        let t = 2.2;
+        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.20, n.y + n.h * 0.48, n.w * 0.16, t), 1.0, to_ui(mark));
+        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.30, n.y + n.h * 0.55, n.w * 0.14, t), 1.0, to_ui(mark));
+        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.40, n.y + n.h * 0.28, t, n.h * 0.40), 1.0, to_ui(mark));
+        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.48, n.y + n.h * 0.22, t, n.h * 0.28), 1.0, to_ui(mark));
+    } else if n.kind == KIND_RADIO && n.checked {
+        let side = if n.w < n.h { n.w } else { n.h };
+        let m = side * 0.42;
+        let ix = n.x + (n.w - m) * 0.5;
+        let iy = n.y + (n.h - m) * 0.5;
+        let accent = if n.style.color.a > 0 { n.style.color } else { rgb(70, 130, 210) };
+        ui::fill_rect(ctx, ui::rect(ix, iy, m, m), m * 0.5, to_ui(accent));
     }
 
     if n.image >= 0 && (n.kind == KIND_IMAGE || n.kind == KIND_BUTTON) {
@@ -207,6 +240,23 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
     while c >= 0 {
         draw_node(ctx, c, child_clip_x, child_clip_y, child_clip_w, child_clip_h);
         c = doc.nodes[c].next;
+    }
+
+    // Scrollbar thumb (visible when content overflows).
+    if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL {
+        let inner = max(1.0, n.h - n.style.pad_t - n.style.pad_b);
+        if n.content_h > inner + 1.0 {
+            let track_w = 4.0;
+            let track_x = n.x + n.w - track_w - 2.0;
+            let track_y = n.y + n.style.pad_t;
+            let max_scroll = max(1.0, n.content_h - inner);
+            let thumb_h = max(16.0, inner * (inner / n.content_h));
+            let thumb_y = track_y + (inner - thumb_h) * (n.scroll_y / max_scroll);
+            ui::fill_rect(ctx, ui::rect(track_x, track_y, track_w, inner), 2.0,
+                          to_ui(rgba(80, 88, 104, 90)));
+            ui::fill_rect(ctx, ui::rect(track_x, thumb_y, track_w, thumb_h), 2.0,
+                          to_ui(rgba(160, 170, 190, 180)));
+        }
     }
 
     if clip_here && child_clip_w > 0.0 && child_clip_h > 0.0 {

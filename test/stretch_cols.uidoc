@@ -1,0 +1,4 @@
+<root id="cols" class="cols">
+  <div id="c0" class="col"><div id="s0" class="sec"/></div>
+  <div id="c1" class="col"><div id="s1" class="sec"/><div id="s2" class="sec"/></div>
+</root>

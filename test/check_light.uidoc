@@ -1,0 +1,4 @@
+<root>
+  <check id="chk.a" class="toggle" bind:value="chk_a"/>
+  <radio id="rad.1" class="toggle" bind:value="rad1"/>
+</root>

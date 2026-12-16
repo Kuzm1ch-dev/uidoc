@@ -1,0 +1,6 @@
+<root>
+  <select id="sel" class="select">
+    <option id="opt.a" class="opt" text="Alpha"/>
+    <option id="opt.b" class="opt" text="Beta"/>
+  </select>
+</root>

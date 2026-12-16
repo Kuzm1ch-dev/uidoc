@@ -1,0 +1,136 @@
+<root id="gallery" class="page">
+  <row class="header">
+    <label class="title" text="uidoc gallery"/>
+    <button id="theme.dark" class="btn-theme" on:click="theme_dark" text="Dark"/>
+    <button id="theme.light" class="btn-theme" on:click="theme_light" text="Light"/>
+    <button id="aa.toggle" class="btn-theme" on:click="toggle_aa" bind:text="aa_label"/>
+    <label class="sub" bind:text="last"/>
+  </row>
+
+  <row class="cols">
+    <div class="col">
+      <div id="sec.buttons" class="section">
+        <label class="h" text="Buttons + Link"/>
+        <row class="row">
+          <button id="btn.primary" class="btn" on:click="ping_primary" text="Primary"/>
+          <button id="btn.ghost" class="btn-ghost" on:click="ping_ghost" text="Ghost"/>
+        </row>
+        <link id="lnk.docs" on:click="ping_link" text="Open Nuklear docs (browser)"/>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Inputs (Ctrl+A, Backspace)"/>
+        <row class="row">
+          <label class="field-lab" text="Name"/>
+          <input id="in.name" class="field" bind:text="name"/>
+        </row>
+        <row class="row">
+          <label class="field-lab" text="Search"/>
+          <input id="in.search" class="field" bind:text="search"/>
+        </row>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Images (png / jpeg)"/>
+        <row class="row icons">
+          <img id="img.eye" class="icon" src="examples/gallery/assets/eye.png"/>
+          <img id="img.pal" class="icon" src="examples/gallery/assets/palette.png"/>
+          <img id="img.box" class="icon" src="examples/gallery/assets/box.png"/>
+          <img id="img.jpg" class="icon" src="uidoc/sample.jpg"/>
+        </row>
+        <label class="sub" text="load via img src — svg later"/>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Shadows"/>
+        <row class="row shadows">
+          <div id="sh.bottom" class="shadow-card shadow-bottom"><label text="bottom"/></div>
+          <div id="sh.top" class="shadow-card shadow-top"><label text="top"/></div>
+          <div id="sh.left" class="shadow-card shadow-left"><label text="left"/></div>
+          <div id="sh.right" class="shadow-card shadow-right"><label text="right"/></div>
+        </row>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="section">
+        <label class="h" text="Checks / Radios"/>
+        <row class="row">
+          <check id="chk.a" class="toggle" on:click="toggle_a" bind:value="chk_a"/>
+          <label text="Enable fog"/>
+        </row>
+        <row class="row">
+          <check id="chk.b" class="toggle" on:click="toggle_b" bind:value="chk_b"/>
+          <label text="Shadows"/>
+        </row>
+        <row class="row">
+          <radio id="rad.1" class="toggle" on:click="rad_1" bind:value="rad1"/>
+          <label text="Low"/>
+          <radio id="rad.2" class="toggle" on:click="rad_2" bind:value="rad2"/>
+          <label text="High"/>
+        </row>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Select (dropdown)"/>
+        <select id="sel.quality" class="select">
+          <option id="opt.low" class="opt" on:click="opt_low" text="Quality: Low"/>
+          <option id="opt.med" class="opt" on:click="opt_med" text="Quality: Medium"/>
+          <option id="opt.high" class="opt" on:click="opt_high" text="Quality: High"/>
+        </select>
+        <label class="sub" bind:text="status"/>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Bar / Color (animated)"/>
+        <bar id="bar.hp" bind:value="hp"/>
+        <row class="row">
+          <color id="col.a" class="swatch" on:click="col_a"/>
+          <color id="col.b" class="swatch" on:click="col_b"/>
+          <label text="click swatches"/>
+        </row>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="section">
+        <label class="h" text="Flex: space-between"/>
+        <row id="flex.demo" class="flex-demo">
+          <label id="flex.a" class="chip" text="Start"/>
+          <label id="flex.b" class="chip" text="Mid"/>
+          <label id="flex.c" class="chip" text="End"/>
+        </row>
+      </div>
+
+      <div class="section">
+        <label class="h" text="Table"/>
+        <table id="tbl.demo" class="table">
+          <tr class="tr head">
+            <td class="td"><label text="Name"/></td>
+            <td class="td"><label text="Role"/></td>
+            <td class="td"><label text="Ping"/></td>
+          </tr>
+          <tr class="tr">
+            <td class="td"><label text="Alpha"/></td>
+            <td class="td"><label text="Tank"/></td>
+            <td class="td"><label text="24"/></td>
+          </tr>
+          <tr class="tr">
+            <td class="td"><label text="Beta"/></td>
+            <td class="td"><label text="Support"/></td>
+            <td class="td"><label text="31"/></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <label class="h" text="List"/>
+        <list id="list.items" class="list">
+          <button id="li.0" class="btn-ghost" on:click="li0" text="Item Alpha"/>
+          <button id="li.1" class="btn-ghost" on:click="li1" text="Item Beta"/>
+          <button id="li.2" class="btn-ghost" on:click="li2" text="Item Gamma"/>
+        </list>
+      </div>
+    </div>
+  </row>
+</root>

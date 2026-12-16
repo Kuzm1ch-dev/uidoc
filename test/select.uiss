@@ -1,0 +1,16 @@
+.select {
+  width: 200;
+  padding: 6;
+  background: rgb(50, 54, 64);
+}
+.select-popup {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4;
+  background: rgb(40, 44, 52);
+}
+.opt {
+  padding: 4;
+  min-width: 0;
+  background: rgb(60, 64, 74);
+}

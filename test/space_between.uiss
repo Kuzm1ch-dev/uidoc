@@ -1,0 +1,10 @@
+.box {
+  flex-direction: row;
+  justify-content: space-between;
+  width: 300;
+  height: 40;
+  align-items: center;
+}
+.chip {
+  padding: 4;
+}

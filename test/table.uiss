@@ -1,0 +1,17 @@
+.table {
+  flex-direction: column;
+  align-items: stretch;
+  width: 300;
+  gap: 2;
+}
+.tr {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4;
+  height: 24;
+}
+.td {
+  width: 0;
+  grow: 1;
+  min-width: 0;
+}

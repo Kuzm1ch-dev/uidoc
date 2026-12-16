@@ -1,0 +1,5 @@
+<root id="r" class="box">
+  <label id="a" class="chip" text="A"/>
+  <label id="b" class="chip" text="B"/>
+  <label id="c" class="chip" text="C"/>
+</root>

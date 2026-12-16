@@ -1,0 +1,26 @@
+# Build / local
+*.exe
+*.dll
+*.pdb
+*.obj
+*.o
+*.a
+*.lib
+.cache/
+.goose/
+tmp/
+temp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Secrets
+.env
+.env.*
+*.pem
+credentials.json

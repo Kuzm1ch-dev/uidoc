@@ -1,0 +1,14 @@
+<root>
+  <table id="tbl" class="table">
+    <tr id="r0" class="tr">
+      <td id="c00" class="td"><label text="Name"/></td>
+      <td id="c01" class="td"><label text="Role"/></td>
+      <td id="c02" class="td"><label text="Ping"/></td>
+    </tr>
+    <tr id="r1" class="tr">
+      <td id="c10" class="td"><label text="Alpha"/></td>
+      <td id="c11" class="td"><label text="Support"/></td>
+      <td id="c12" class="td"><label text="31"/></td>
+    </tr>
+  </table>
+</root>

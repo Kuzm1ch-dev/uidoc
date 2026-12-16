@@ -1,0 +1,16 @@
+.cols {
+  flex-direction: row;
+  align-items: stretch;
+  width: 300;
+  height: 200;
+  gap: 10;
+}
+.col {
+  flex-direction: column;
+  grow: 1;
+  width: 80;
+}
+.sec {
+  height: 40;
+  background: rgb(10, 10, 10);
+}

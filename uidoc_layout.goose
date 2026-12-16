@@ -72,8 +72,8 @@ recursive fn first_pass(i: i64) {
         }
     }
     if n.kind == KIND_CHECK || n.kind == KIND_RADIO {
-        content_w = if n.style.width >= 0.0 { n.style.width } else { 18.0 };
-        content_h = if n.style.height >= 0.0 { n.style.height } else { 18.0 };
+        content_w = if n.style.width >= 0.0 { n.style.width } else { 20.0 };
+        content_h = if n.style.height >= 0.0 { n.style.height } else { 20.0 };
     }
     if n.kind == KIND_IMAGE {
         content_w = if n.style.width >= 0.0 { n.style.width } else { 16.0 };

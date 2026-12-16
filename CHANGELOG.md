@@ -4,11 +4,14 @@
 
 ### Added
 - Geometric `check` / `radio` widgets (no `[x]` / `(*)` text)
+- Soft coverage-AA mark textures for check/radio
 - Visible scrollbar thumb on overflowing `scroll` / `overflow: scroll`
 - Comma-separated `.uiss` selectors (`check, .toggle { ... }`)
 - Simple SVG loader (`rect` / `circle` + `#rrggbb` fills → RGBA texture)
 - Multi-class selectors (`class="a b"`)
 - Wheel scroll when hovering scroll children (buttons/list rows)
+- Quality helpers: `suggested_ui_scale`, `default_convert_config`, `ss_begin` / `blit_ss_to_screen` (2× supersample)
+- Gallery AA path: 2× offscreen render + linear blit; font bake stays 16px (matches layout); 64 circle segments
 
 ### Fixed
 - Flex shrink no longer crushes scroll content into the viewport

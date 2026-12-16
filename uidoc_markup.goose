@@ -421,13 +421,13 @@ recursive fn instantiate_node(mi: i64) -> i64 {
             n.hoverable = true;
             n.checked = on;
             var s .= n.style;
-            s.width = 18.0;
-            s.height = 18.0;
-            s.radius = if tag == "check" { 4.0 } else { 9.0 };
+            s.width = 20.0;
+            s.height = 20.0;
+            s.radius = if tag == "check" { 5.0 } else { 10.0 };
             s.border_w = 1.5;
             s.border = rgb(120, 130, 150);
             s.background = rgb(50, 54, 64);
-            s.color = rgb(245, 248, 255); // mark color when checked
+            s.color = rgb(255, 255, 255); // mark / radio-dot color
             s.set_flags |= SF_WIDTH | SF_HEIGHT | SF_RADIUS | SF_BORDER | SF_BG | SF_COLOR;
             style_pad(s, 0.0);
         }

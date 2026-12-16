@@ -89,7 +89,8 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
             s += 1;
         }
     }
-    if n.style.background.a > 0 {
+    // Radio uses fill_circle/stroke_circle below — skip box fill/stroke.
+    if n.kind != KIND_RADIO && n.style.background.a > 0 {
         var bg = n.style.background;
         // Gradients: Nuklear multi_color has no radius — blend to one fill when rounded.
         if (n.style.set_flags & SF_GRADIENT) != 0 && n.style.bg2.a > 0 {
@@ -107,31 +108,51 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
 
     var border_w = n.style.border_w;
     var border_c = n.style.border;
-    if border_w > 0.0 && border_c.a > 0 {
+    if n.kind != KIND_RADIO && border_w > 0.0 && border_c.a > 0 {
         ui::stroke_rect(ctx, r, rad, border_w, to_ui(border_c));
     }
 
-    // Checkbox / radio marks (geometry — no "[x]" / "(*)" text).
-    if n.kind == KIND_CHECK && n.checked {
-        let mark = if n.style.color.a > 0 { n.style.color } else { rgb(245, 248, 255) };
+    // Checkbox / radio — soft coverage-AA mark textures + circle ring.
+    if n.kind == KIND_CHECK {
         let accent = rgb(70, 130, 210);
-        ui::fill_rect(ctx, r, rad, to_ui(accent));
-        if border_w > 0.0 {
-            ui::stroke_rect(ctx, r, rad, border_w, to_ui(border_c));
+        if n.checked {
+            ui::fill_rect(ctx, r, rad, to_ui(accent));
+            let mid = mark_check_id();
+            if mid > 0 {
+                let mark = if n.style.color.a > 0 { n.style.color } else { rgb(255, 255, 255) };
+                let inset = n.w * 0.12;
+                ui::draw_image(ctx,
+                    ui::rect(n.x + inset, n.y + inset, n.w - inset * 2.0, n.h - inset * 2.0),
+                    ui::image_id(mid as u32), to_ui(mark));
+            }
         }
-        // Stepped bars approximating a ✓ (no diagonal primitives).
-        let t = 2.2;
-        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.20, n.y + n.h * 0.48, n.w * 0.16, t), 1.0, to_ui(mark));
-        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.30, n.y + n.h * 0.55, n.w * 0.14, t), 1.0, to_ui(mark));
-        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.40, n.y + n.h * 0.28, t, n.h * 0.40), 1.0, to_ui(mark));
-        ui::fill_rect(ctx, ui::rect(n.x + n.w * 0.48, n.y + n.h * 0.22, t, n.h * 0.28), 1.0, to_ui(mark));
-    } else if n.kind == KIND_RADIO && n.checked {
+    } else if n.kind == KIND_RADIO {
         let side = if n.w < n.h { n.w } else { n.h };
-        let m = side * 0.42;
-        let ix = n.x + (n.w - m) * 0.5;
-        let iy = n.y + (n.h - m) * 0.5;
-        let accent = if n.style.color.a > 0 { n.style.color } else { rgb(70, 130, 210) };
-        ui::fill_rect(ctx, ui::rect(ix, iy, m, m), m * 0.5, to_ui(accent));
+        let cx = n.x + (n.w - side) * 0.5;
+        let cy = n.y + (n.h - side) * 0.5;
+        let cr = ui::rect(cx, cy, side, side);
+        if n.style.background.a > 0 {
+            ui::fill_circle(ctx, cr, to_ui(n.style.background));
+        }
+        let bw = if border_w > 0.0 { border_w } else { 1.5 };
+        let bc = if border_c.a > 0 { border_c } else { rgb(110, 120, 140) };
+        ui::stroke_circle(ctx, cr, bw, to_ui(bc));
+        if n.checked {
+            let mid = mark_radio_id();
+            let accent = if n.style.color.a > 0 { n.style.color } else { rgb(70, 130, 210) };
+            if mid > 0 {
+                let m = side * 0.62;
+                let ix = n.x + (n.w - m) * 0.5;
+                let iy = n.y + (n.h - m) * 0.5;
+                ui::draw_image(ctx, ui::rect(ix, iy, m, m),
+                               ui::image_id(mid as u32), to_ui(accent));
+            } else {
+                let m = side * 0.50;
+                let ix = n.x + (n.w - m) * 0.5;
+                let iy = n.y + (n.h - m) * 0.5;
+                ui::fill_circle(ctx, ui::rect(ix, iy, m, m), to_ui(accent));
+            }
+        }
     }
 
     if n.image >= 0 && (n.kind == KIND_IMAGE || n.kind == KIND_BUTTON) {
@@ -249,25 +270,49 @@ recursive fn draw_node(ctx: ui::Context, i: i64, clip_x: f32, clip_y: f32, clip_
         c = doc.nodes[c].next;
     }
 
-    // Scrollbar thumb (visible when content overflows).
+    if clip_here && child_clip_w > 0.0 && child_clip_h > 0.0 {
+        ui::push_scissor(ctx, ui::rect(clip_x, clip_y, clip_w, clip_h));
+    }
+
+    // Scrollbar in the reserved gutter (after child scissor restore).
     if n.kind == KIND_SCROLL || n.style.overflow == OVERFLOW_SCROLL {
         let inner = max(1.0, n.h - n.style.pad_t - n.style.pad_b);
         if n.content_h > inner + 1.0 {
-            let track_w = 4.0;
-            let track_x = n.x + n.w - track_w - 2.0;
-            let track_y = n.y + n.style.pad_t;
+            // Snap to pixels — subpixel + large radius on a thin rect → crooked AA.
+            let track_w = 8.0;
+            let track_x: f32 = (n.x + n.w - track_w - 2.0) as i64;
+            let track_y: f32 = (n.y + n.style.pad_t + 2.0) as i64;
+            let track_h = max(8.0, ((inner - 4.0) as i64) as f32);
             let max_scroll = max(1.0, n.content_h - inner);
-            let thumb_h = max(16.0, inner * (inner / n.content_h));
-            let thumb_y = track_y + (inner - thumb_h) * (n.scroll_y / max_scroll);
-            ui::fill_rect(ctx, ui::rect(track_x, track_y, track_w, inner), 2.0,
-                          to_ui(rgba(80, 88, 104, 90)));
-            ui::fill_rect(ctx, ui::rect(track_x, thumb_y, track_w, thumb_h), 2.0,
-                          to_ui(rgba(160, 170, 190, 180)));
+            var thumb_h = max(24.0, track_h * (inner / n.content_h));
+            if thumb_h > track_h { thumb_h = track_h; }
+            var thumb_y: f32 = (track_y + (track_h - thumb_h) * (n.scroll_y / max_scroll)) as i64;
+            if thumb_y < track_y { thumb_y = track_y; }
+            if thumb_y + thumb_h > track_y + track_h { thumb_y = track_y + track_h - thumb_h; }
+            // Inset thumb; radius must stay ≤ half the smaller side or Nuklear warps it.
+            let thumb_w = 6.0;
+            let thumb_x = track_x + 1.0;
+            let track_rad = 4.0;
+            let thumb_rad = 3.0;
+            let luma = (n.style.background.r as i64) * 30
+                + (n.style.background.g as i64) * 59
+                + (n.style.background.b as i64) * 11;
+            let light = luma > 14000;
+            let track_col = if light {
+                rgba(160, 170, 185, 200)
+            } else {
+                rgba(50, 56, 70, 160)
+            };
+            let thumb_col = if light {
+                rgba(70, 82, 104, 255)
+            } else {
+                rgba(170, 180, 200, 235)
+            };
+            ui::fill_rect(ctx, ui::rect(track_x, track_y, track_w, track_h), track_rad,
+                          to_ui(track_col));
+            ui::fill_rect(ctx, ui::rect(thumb_x, thumb_y, thumb_w, thumb_h), thumb_rad,
+                          to_ui(thumb_col));
         }
-    }
-
-    if clip_here && child_clip_w > 0.0 && child_clip_h > 0.0 {
-        ui::push_scissor(ctx, ui::rect(clip_x, clip_y, clip_w, clip_h));
     }
 }
 
@@ -276,10 +321,6 @@ fn draw_all(ctx: ui::Context) {
     let saved_bg = style.window.fixed_background;
     let saved_col = style.window.background;
     let saved_border = style.window.border;
-    let saved_pad = style.window.padding;
-    let saved_spacing = style.window.spacing;
-    // uidoc lays out in raw screen pixels and hit-tests with gfx mouse.
-    // Any Nuklear window padding clips the left/top edges and desyncs clicks.
     style.window.fixed_background = ui::style_item_hide();
     style.window.background = ui::Color { 0, 0, 0, 0 };
     style.window.border = 0.0;

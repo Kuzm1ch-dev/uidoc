@@ -259,6 +259,10 @@
   border-color: rgb(210, 218, 232);
   align-items: center;
   justify-content: center;
+}
+
+/* Labels do not inherit parent color — override global `label {}` on light cards. */
+.on-card {
   color: rgb(30, 36, 48);
 }
 
@@ -284,11 +288,11 @@
 }
 
 check, .toggle {
-  width: 18;
-  height: 18;
+  width: 20;
+  height: 20;
   background: rgb(50, 54, 64);
-  color: rgb(245, 248, 255);
-  border-radius: 4;
+  color: rgb(255, 255, 255);
+  border-radius: 5;
   border-width: 1.5;
   border-color: rgb(110, 120, 140);
   padding: 0;
@@ -300,11 +304,11 @@ check:hover, .toggle:hover {
 }
 
 radio {
-  width: 18;
-  height: 18;
+  width: 20;
+  height: 20;
   background: rgb(50, 54, 64);
-  color: rgb(90, 150, 230);
-  border-radius: 9;
+  color: rgb(70, 130, 210);
+  border-radius: 10;
   border-width: 1.5;
   border-color: rgb(110, 120, 140);
   padding: 0;

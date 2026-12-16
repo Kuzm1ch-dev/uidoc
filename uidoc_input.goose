@@ -125,6 +125,22 @@ fn drive_text_field(id: const u8[:], buf: u8[>..]&, dt: f32) -> bool {
             caret_t = 0.0;
         }
     }
+    if gfx::key_pressed("Backspace") {
+        if select_all {
+            buf.clear();
+            select_all = false;
+        } else {
+            utf8_pop_char(buf);
+        }
+        changed = true;
+        caret_on = true;
+    }
+    if gfx::key_pressed("Return") {
+        focus_clear();
+    }
+    if gfx::key_pressed("Escape") {
+        focus_clear();
+    }
     changed
 }
 
